@@ -1,0 +1,24 @@
+{{define "base"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <title>Cars</title>
+</head>
+<body>
+    <nav>
+        <a href="/">Home</a> | <a href="/models">Models</a>
+    </nav>
+
+    <main>
+        {{template "content" .}}
+    </main>
+
+    <footer>
+        <p>2026 Cars Showroom</p>
+    </footer>
+</body>
+</html>
+{{end}}
