@@ -1,0 +1,23 @@
+{{define "main"}}
+<div class="container single-car-container">
+    <a href="/" class="back-btn">← Back to Gallery</a>
+    
+    <div class="car-detail-wrapper">
+        <div class="car-detail-image">
+            <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
+        </div>
+        
+        <div class="car-detail-specs">
+            <h1>{{.Name}} ({{.Year}})</h1>
+            <hr>
+            <h2>Specifications</h2>
+            <ul>
+                <li><strong>Engine:</strong> {{.Specifications.Engine}}</li>
+                <li><strong>Horsepower:</strong> {{.Specifications.Horsepower}} HP</li>
+                <li><strong>Transmission:</strong> {{.Specifications.Transmission}}</li>
+                <li><strong>Drivetrain:</strong> {{.Specifications.Drivetrain}}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{{end}}

@@ -10,7 +10,11 @@ const port = ":8080"
 const api = "http://localhost:3000/api"
 
 func main() {
-	http.HandleFunc("/", home)
+	http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
+
+	http.HandleFunc("/", homeHandler)
+
+	http.HandleFunc("/models/", carHandler)
 
 	fmt.Println("Server is running at http://localhost" + port )
 
@@ -19,5 +23,4 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
 }

@@ -8,16 +8,22 @@
     <title>Cars</title>
 </head>
 <body>
-    <nav>
-        <a href="/">Home</a> | <a href="/models">Models</a>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">CarsShowroom</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/models">Models</a>
+            </div>
+        </div>
     </nav>
 
-    <main>
-        {{template "content" .}}
+    <main class="main-content">
+        {{template "main" .}}
     </main>
 
-    <footer>
-        <p>2026 Cars Showroom</p>
+    <footer class="footer">
+        <p>&copy; 2026 Cars Showroom. All rights reserved.</p>
     </footer>
 </body>
 </html>

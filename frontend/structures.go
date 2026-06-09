@@ -1,7 +1,7 @@
 package main
 
 type Model struct {
-	ID int `json:"id"`
+	ID string `json:"id"`
     Name string `json:"name"`
     ManufacturerId int `json:"manufacturerId"`
     CategoryId int `json:"categoryId"`

@@ -1,8 +1,25 @@
-{{define "content"}}
-<div>
+{{define "main"}}
+<div class="container">
+    <h2 class="page-title">Explore Our Car Models</h2>
+    
+    <div class="car-grid">
         {{range .}}
-            <h1>{{.Name}}</h1>
-            <img src="http://localhost:3000/api/images/{{.Image}}" alt="car">
+            <a href="/models/{{.ID}}" class="car-card-link">
+                <div class="car-card">
+                    <div class="card-image-wrapper">
+                        <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}" class="car-image">
+                    </div>
+                    <div class="card-info">
+                        <h3 class="car-name">{{.Name}}</h3>
+                        <div class="car-details">
+                            <span><strong>Year:</strong> {{.Year}}</span>
+                            <span><strong>Engine:</strong> {{.Specifications.Engine}}</span>
+                            <span><strong>Power:</strong> {{.Specifications.Horsepower}} HP</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
         {{end}}    
+    </div>
 </div>
 {{end}}
