@@ -12,9 +12,9 @@ const api = "http://localhost:3000/api"
 func main() {
 	http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
 
-	http.HandleFunc("/", homeHandler)
+	http.HandleFunc("/models", carModelsPageHandler)
 
-	http.HandleFunc("/models/", carHandler)
+	http.HandleFunc("/models/", carPageHandler)
 
 	fmt.Println("Server is running at http://localhost" + port )
 

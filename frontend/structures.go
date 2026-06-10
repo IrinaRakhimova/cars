@@ -16,3 +16,8 @@ type Specifications struct {
     Transmission string `json:"transmission"`
     Drivetrain string `json:"drivetrain"`
 }
+
+type PageData struct {
+    TemplateName string
+    ContentData interface{}
+}
