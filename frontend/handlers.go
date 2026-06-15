@@ -16,11 +16,10 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := PageData{
-		TemplateName: "carModels.html",
 		ContentData: carModelsData,
 	}
 
-	renderTemplates(w, "base.html", http.StatusOK, data)
+	renderTemplates(w, "carModels.html", http.StatusOK, data)
 }
 
 func carPageHandler(w http.ResponseWriter, r *http.Request) {
@@ -40,21 +39,35 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := PageData{
-		TemplateName: "car.html",
 		ContentData: carData,
 	}
 
-	renderTemplates(w, "base.html", http.StatusOK, data)	
+	renderTemplates(w, "car.html", http.StatusOK, data)	
 }
 
-var templates = template.Must(template.ParseGlob("templates/*.html"))
+var templates = map[string]*template.Template{
+	"carModels.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/carModels.html",
+	)),
+	"car.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/car.html",
+	)),
+}
 
-func renderTemplates(w http.ResponseWriter, tmpl string, statusCode int, data PageData) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+func renderTemplates(w http.ResponseWriter, page string, statusCode int, data PageData) {
+	tmpl, ok := templates[page]
+	if !ok {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
 	w.WriteHeader(statusCode)
 
-	err := templates.ExecuteTemplate(w, tmpl, data)
+	err := tmpl.ExecuteTemplate(w, "base", data)
+
 	if err != nil {
-		log.Printf("Error executing template %s: %v\n", tmpl, err)
+		log.Println(err)
 	}
 }

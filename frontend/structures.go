@@ -18,6 +18,5 @@ type Specifications struct {
 }
 
 type PageData struct {
-    TemplateName string
     ContentData interface{}
 }
