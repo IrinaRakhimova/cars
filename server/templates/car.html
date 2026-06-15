@@ -1,22 +1,30 @@
 {{define "main"}}
-<div class="container single-car-container">
-    <a href="/models" class="back-btn">← Back to Gallery</a>
-    
-    <div class="car-detail-wrapper">
-        <div class="car-detail-image">
-            <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
-        </div>
-        
-        <div class="car-detail-specs">
-            <h1>{{.Name}} ({{.Year}})</h1>
-            <hr>
-            <h2>Specifications</h2>
-            <ul>
-                <li><strong>Engine:</strong> {{.Specifications.Engine}}</li>
-                <li><strong>Horsepower:</strong> {{.Specifications.Horsepower}} HP</li>
-                <li><strong>Transmission:</strong> {{.Specifications.Transmission}}</li>
-                <li><strong>Drivetrain:</strong> {{.Specifications.Drivetrain}}</li>
-            </ul>
+<div>
+    <div class="modal-image-panel" id="modalImagePanel">
+        <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
+    </div>   
+    <div class="modal-content-panel">
+        <a href="/models" class="close-modal-btn">← Back to Gallery</a>                 
+        <div class="panel-view-state active-slice" id="sliceSpecsView">
+            <div>
+                <p style="color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; margin: 0 0 0.5rem 0; font-size: 0.85rem; font-weight: 600;">Hakamada & Nicacio Fleet Selection</p>
+                <h3 id="modalUnitTitle" style="margin-top: 0; font-size: 2.2rem; font-weight: 700; color: var(--showroom-dark);">{{.Name}}</h3>
+                <ul id="modalSpecsBody" style="margin-top: 1.5rem;">
+                    <li><strong>Engine:</strong> {{.Specifications.Engine}}</li>
+                    <li><strong>Horsepower:</strong> {{.Specifications.Horsepower}} HP</li>
+                    <li><strong>Transmission:</strong> {{.Specifications.Transmission}}</li>
+                    <li><strong>Drivetrain:</strong> {{.Specifications.Drivetrain}}</li>
+                </ul>
+                <div class="calculator-zone">
+                    <label for="rentalDaysSelect">Select Rental Period</label>
+                    <select id="rentalDaysSelect"></select>
+                    <div class="price-summary-row" id="priceDisplayRow">
+                        <span style="color: #666;">Estimated Total:</span>
+                        <span id="estimatedTotalAmount" style="font-size: 1.4rem; font-weight: 700; color: var(--showroom-dark);"></span>
+                    </div>
+                </div>
+            </div> 
+            <div><button class="btn-luxury" id="modalSubmitButton">REQUEST</button></div>
         </div>
     </div>
 </div>

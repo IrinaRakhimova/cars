@@ -1,25 +1,37 @@
 {{define "main"}}
-<div class="container">
-    <h2 class="page-title">Explore Our Car Models</h2>
-    
-    <div class="car-grid">
-        {{range .}}
-            <a href="/models/{{.ID}}" class="car-card-link">
-                <div class="car-card">
-                    <div class="card-image-wrapper">
-                        <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}" class="car-image">
-                    </div>
-                    <div class="card-info">
-                        <h3 class="car-name">{{.Name}}</h3>
-                        <div class="car-details">
-                            <span><strong>Year:</strong> {{.Year}}</span>
-                            <span><strong>Engine:</strong> {{.Specifications.Engine}}</span>
-                            <span><strong>Power:</strong> {{.Specifications.Horsepower}} HP</span>
+    <div class="left-content-stream">
+        <div class="split-wrapper-padding" style="margin-top: 3rem;">
+            <div id="upperLeftStagingArea" style="display: none; margin-bottom: 2.5rem; background: #fafafa; border: 1px dashed var(--accent-gold); border-radius: 12px; padding: 1.5rem;">
+                <h3 class="section-title" style="font-size: 1rem; border: none; padding: 0; margin-bottom: 1rem; letter-spacing: 1px;">Comparing Assets</h3>
+                <div class="fleet-grid" id="upperStagingGrid"></div>
+            </div>
+            <h2 class="section-title">Explore Available Fleet</h2>
+            <div class="controls-panel">
+                <input type="text" id="searchFilter" placeholder="Search elite assets (e.g., BMW, Audi, Sedan)...">
+                <select id="categoryFilter"><option value="">All Categories</option></select>
+            </div>
+
+            <div class="fleet-grid" id="mainFleetGrid">
+                {{range .}}
+                    <a href="/models/{{.ID}}" class="car-card-link">
+                        <div class="fleet-card">
+                            <div class="image-viewport">
+                                <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}" class="car-image">
+                            </div>
+                            <div class="card-details">
+                                <h3>{{.Name}}</h3>
+                                <div class="car-details">
+                                    <p>Production Tier: <strong>{{.Year}}</strong></p>
+                                    <p>Engine: <strong>{{.Specifications.Engine}}</strong></p>
+                                    <p>Horsepower: <strong>{{.Specifications.Horsepower}} HP</strong></p>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            </a>
-        {{end}}    
+                    </a>
+                {{else}}
+                    <div class="no-assets">No elite assets available at the moment.</div>
+                {{end}} 
+            </div>   
+        </div>
     </div>
-</div>
 {{end}}

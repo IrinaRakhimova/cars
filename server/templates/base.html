@@ -5,21 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.png">
     <title>Cars</title>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="/" class="logo">Hakamada & Nicacio Car Rentals</a>
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="/models">Models</a>
-            </div>
+    <header>
+        <img src="/assets/logo.png" alt="Hakamada & Nicacio Logo" class="brand-logo" onclick="showView('home')">
+        <p>Premium Fleet Concierge</p>
+        <div class="nav-tabs-wrapper">
+            <span class="nav-tab-item active-tab" id="tabHome" onclick="showView('home')">Showroom</span>
+            <span class="nav-tab-item" id="tabFleet" onclick="showView('fleet')">Our Fleet</span>
+            <span class="nav-tab-item" id="tabTrack" onclick="showView('track')">Track Order</span>
         </div>
-    </nav>
+    </header>
 
     <main class="main-content">
-        {{template "main" .ContentData}}
+        {{template "main" .}}
     </main>
 
     <footer class="footer">

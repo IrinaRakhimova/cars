@@ -1,3 +1,24 @@
 {{define "main"}}
-    <h1>Welcome to our CarsShowroom!!!</h1>
+<div class="master-split-viewport" id="masterSplitContainer">
+    <div class="left-content-stream">
+        <div id="viewHome" class="view-frame active">
+            <div class="home-hero-banner">
+                <div class="hero-fade-overlay">
+                    <div class="hero-center-content">
+                        <h2 class="hero-welcome-text">Welcome to the Showroom</h2>
+                        <a href="/models" class="btn-explore-fleet">Explore Entire Fleet</a>
+                    </div>
+                    <div class="hero-bottom-title-zone">
+                        <div class="container">
+                            <h2 class="section-title" style="margin: 0;">Curated Masterpieces for You</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container" style="margin-top: 1.5rem; position: relative; z-index: 20;">
+                <div class="horizontal-roll" id="homepageRecommendationsGrid"></div>
+            </div>
+        </div>     
+    </div>
+</div>
 {{end}}

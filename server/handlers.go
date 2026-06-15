@@ -5,7 +5,12 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"bytes"
 )
+
+func homePageHandler(w http.ResponseWriter, r *http.Request) {
+	renderTemplates(w, "index.html", http.StatusOK, nil)
+}
 
 func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 	carModelsData, err := fetchCarModels()
@@ -15,11 +20,7 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := PageData{
-		ContentData: carModelsData,
-	}
-
-	renderTemplates(w, "carModels.html", http.StatusOK, data)
+	renderTemplates(w, "carModels.html", http.StatusOK, carModelsData)
 }
 
 func carPageHandler(w http.ResponseWriter, r *http.Request) {
@@ -38,11 +39,7 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := PageData{
-		ContentData: carData,
-	}
-
-	renderTemplates(w, "car.html", http.StatusOK, data)	
+	renderTemplates(w, "car.html", http.StatusOK, carData)	
 }
 
 var templates = map[string]*template.Template{
@@ -54,20 +51,29 @@ var templates = map[string]*template.Template{
 		"templates/base.html",
 		"templates/car.html",
 	)),
+	"index.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/index.html",
+	)),
 }
 
-func renderTemplates(w http.ResponseWriter, page string, statusCode int, data PageData) {
+func renderTemplates(w http.ResponseWriter, page string, statusCode int, data any) {
 	tmpl, ok := templates[page]
 	if !ok {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
-	w.WriteHeader(statusCode)
+	var buf bytes.Buffer
 
-	err := tmpl.ExecuteTemplate(w, "base", data)
+	err := tmpl.ExecuteTemplate(&buf, "base", data)
 
 	if err != nil {
-		log.Println(err)
+		log.Println("TEMPLATE RENDERING ERROR:", err) 
+        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+        return
 	}
+	
+	w.WriteHeader(statusCode)
+	buf.WriteTo(w)
 }
