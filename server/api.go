@@ -1,14 +1,16 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
-	"encoding/json"	
+	"sync"
 )
 
 
 
-func fetchCarModels() ([]Model, error) {
+func fetchModels() ([]Model, error) {
 	resp, err := http.Get(api + "/models")
 	if err != nil {
 		return nil, fmt.Errorf("failed to call API: %w", err)
@@ -24,7 +26,6 @@ func fetchCarModels() ([]Model, error) {
 	}
 
 	return models, nil
-
 }
 
 func fetchCarById(id string) (Model, error) {
@@ -44,5 +45,22 @@ func fetchCarById(id string) (Model, error) {
 	}
 
 	return model, nil
+}
 
+func fetchAllAndWarmUpCache() error {
+	log.Println("Warming up the cache...")
+
+	var wg sync.WaitGroup
+	var errModels, errManus, errCats error
+
+	var freshModels []Model
+	var freshManus []Manufacturer
+	var freshCats []Category
+
+	wg.Add(3)
+
+	go func() {
+		defer wg.Done()
+		freshModels, errModels = fetchModels()
+	}()
 }

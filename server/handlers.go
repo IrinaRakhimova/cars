@@ -13,7 +13,7 @@ func homePageHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
-	carModelsData, err := fetchCarModels()
+	carModelsData, err := fetchModels()
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
