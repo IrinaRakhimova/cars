@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"sync"
 	"time"
 )
@@ -52,4 +53,20 @@ func (c *CarCache) Update(freshModels []Model, freshManus []Manufacturer, freshC
 	c.LastUpdated = time.Now()
 }
 
+func (c *CarCache) Search(query string) []Model {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if query == "" {
+		return c.Models
+	}
+
+	query = strings.ToLower(query)
+	var filtered []Model
+
+	for _, car := range c.Models {
+		nameMatch := strings.Contains(strings.ToLower(car.Name), query)
+		engineMatch := strings.Contains(strings.ToLower(car.Engine), query)
+	}
+}
 
