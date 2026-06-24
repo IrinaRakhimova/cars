@@ -20,5 +20,36 @@ var globalCache = &CarCache{
 	CacheTTL: 5 * time.Minute,
 }
 
+// IsStale checks if the cache needs to be refreshed from the backend API.
+func (c *CarCache) IsStale() bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return time.Since(c.LastUpdated) > c.CacheTTL || len(c.Models) == 0
+}
+
+func (c *CarCache) Get() []Model {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.Models
+}
+
+func (c *CarCache) Update(freshModels []Model, freshManus []Manufacturer, freshCats []Category) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.Models = freshModels
+
+	c.Manufacturers = make(map[int]Manufacturer)
+	for _, m := range freshManus {
+		c.Manufacturers[m.ID] = m
+	}
+
+	c.Categories = make(map[int]Category)
+	for _, cat := range freshCats {
+		c.Categories[cat.ID] = cat
+	}
+
+	c.LastUpdated = time.Now()
+}
 
 

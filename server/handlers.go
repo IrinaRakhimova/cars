@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"bytes"
+	"strconv"
 )
 
 func homePageHandler(w http.ResponseWriter, r *http.Request) {
@@ -30,13 +31,37 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	carID := pathParts[2]
+	carIDStr := pathParts[2]
 
-	carData, err := fetchCarById(carID)
+	carID, err := strconv.Atoi(carIDStr)
 	if err != nil {
-		log.Println(err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		http.Error(w, "Invalid Car ID format", http.StatusBadRequest)
 		return
+	}
+
+	models := globalCache.Get()
+
+	var carData Model
+	found := false
+
+	for _, car := range models {
+		if car.ID == carID {
+			carData = car
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		log.Printf("Car ID %s not found in cache. Falling back to API...", carIDStr)
+
+		var err error
+		carData, err = fetchCarById(carIDStr) 
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "Car Not Found", http.StatusNotFound)
+			return
+		}
 	}
 
 	renderTemplates(w, "car.html", http.StatusOK, carData)	
