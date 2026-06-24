@@ -80,12 +80,21 @@ var templates = map[string]*template.Template{
 		"templates/base.html",
 		"templates/index.html",
 	)),
+	"serverError.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/serverError.html",
+	)),
+	"notFound.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/notFound.html",
+	)),
 }
 
 func renderTemplates(w http.ResponseWriter, page string, statusCode int, data any) {
 	tmpl, ok := templates[page]
 	if !ok {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		log.Printf("Template error: '%s' not found in templates map", page)
+		renderServerError(w)
 		return
 	}
 
@@ -95,10 +104,25 @@ func renderTemplates(w http.ResponseWriter, page string, statusCode int, data an
 
 	if err != nil {
 		log.Println("TEMPLATE RENDERING ERROR:", err) 
-        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-        return
+
+		//Infinite Loop Safety Check
+		if page == "serverError.html" {
+			http.Error(w, "Internal Server Error (Critical Layout Error)", http.StatusInternalServerError)
+			return
+		}
+
+		renderServerError(w)
+		return
 	}
 	
 	w.WriteHeader(statusCode)
 	buf.WriteTo(w)
+}
+
+func renderServerError(w http.ResponseWriter) {
+	renderTemplates(w, "serverError.html", http.StatusInternalServerError, nil)
+}
+
+func renderNotFound(w http.ResponseWriter) {
+	renderTemplates(w, "notFound.html", http.StatusNotFound, nil)
 }
