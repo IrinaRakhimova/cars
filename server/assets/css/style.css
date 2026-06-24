@@ -252,7 +252,8 @@
         .action-link:hover { color: var(--showroom-dark); }
         .compare-label { font-size: 0.9rem; color: #555555; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
 
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #ffffff; z-index: 2000; grid-template-columns: 1fr 460px; animation: slideEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #ffffff; z-index: 2000; display: grid; grid-template-columns: minmax(0, 1fr) 460px; animation: slideEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .car-detail-layout { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; border: 0; box-shadow: none; overflow: hidden; }
         @keyframes slideEnter { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
         .modal-image-panel { background-color: var(--showroom-dark); width: 100%; height: 100%; }
         .modal-image-panel img { width: 100%; height: 100%; object-fit: cover; }
@@ -261,7 +262,8 @@
         .panel-view-state { padding: 3.5rem 2.5rem; display: flex; flex-direction: column; height: 100%; justify-content: space-between; box-sizing: border-box; position: absolute; top: 0; left: 0; width: 100%; background: #fff; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
         .panel-view-state.hidden-slice { transform: translateX(30px); opacity: 0; pointer-events: none; z-index: 1; }
         .panel-view-state.active-slice { transform: translateX(0); opacity: 1; z-index: 5; }
-        .close-modal-btn { position: absolute; top: 1.5rem; right: 2rem; font-size: 2.2rem; cursor: pointer; color: #999; z-index: 100; }
+        .close-modal-btn { position: absolute; top: 1.5rem; right: 1.5rem; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background-color: #ffffff; border: 1px solid #e5e5e5; color: #777777; font-size: 2rem; line-height: 1; text-decoration: none; cursor: pointer; z-index: 100; box-shadow: 0 6px 18px rgba(0,0,0,0.08); transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+        .close-modal-btn:hover { color: var(--showroom-dark); border-color: var(--accent-gold); transform: scale(1.04); }
 
         .spec-row { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0; border-bottom: 1px solid #eef0f2; font-size: 0.95rem; }
         .spec-label { color: #727277; font-weight: 500; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; }
@@ -312,5 +314,7 @@
         @media (max-width: 900px) {
             .master-split-viewport.split-active, .master-split-viewport.three-car-overlay-active { grid-template-columns: 1fr; }
             .modal-overlay { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; }
+            .car-detail-layout { width: 100vw; height: 100vh; }
+            .car-detail-layout .modal-content-panel { min-height: 560px; }
             .modal-content-panel { border-left: none; border-top: 3px solid var(--accent-gold); }
         }

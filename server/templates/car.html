@@ -1,10 +1,10 @@
 {{define "main"}}
-<div>
+<div class="modal-overlay car-detail-layout">
     <div class="modal-image-panel" id="modalImagePanel">
         <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
     </div>   
     <div class="modal-content-panel">
-        <a href="/models" class="close-modal-btn">← Back to Gallery</a>                 
+        <a href="/models" class="close-modal-btn" aria-label="Close car details">&times;</a>                 
         <div class="panel-view-state active-slice" id="sliceSpecsView">
             <div>
                 <p style="color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; margin: 0 0 0.5rem 0; font-size: 0.85rem; font-weight: 600;">Hakamada & Nicacio Fleet Selection</p>
