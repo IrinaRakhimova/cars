@@ -16,3 +16,15 @@ type Specifications struct {
     Transmission string `json:"transmission"`
     Drivetrain string `json:"drivetrain"`
 }
+
+type Manufacturer struct {
+	ID int `json:"id"`
+    Name string `json:"name"`
+    Country string `json:"country"`
+    FoundingYear int `json:"foundingYear"`
+}
+
+type Category struct {
+    ID int `json:"id"`
+    Name string `json:"name"`
+}

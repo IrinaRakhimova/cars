@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"bytes"
+	"strconv"
 )
 
 func homePageHandler(w http.ResponseWriter, r *http.Request) {
@@ -13,7 +14,7 @@ func homePageHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
-	carModelsData, err := fetchCarModels()
+	carModelsData, err := fetchModels()
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -30,13 +31,37 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	carID := pathParts[2]
+	carIDStr := pathParts[2]
 
-	carData, err := fetchCarById(carID)
+	carID, err := strconv.Atoi(carIDStr)
 	if err != nil {
-		log.Println(err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		http.Error(w, "Invalid Car ID format", http.StatusBadRequest)
 		return
+	}
+
+	models := globalCache.Get()
+
+	var carData Model
+	found := false
+
+	for _, car := range models {
+		if car.ID == carID {
+			carData = car
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		log.Printf("Car ID %s not found in cache. Falling back to API...", carIDStr)
+
+		var err error
+		carData, err = fetchCarById(carIDStr) 
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "Car Not Found", http.StatusNotFound)
+			return
+		}
 	}
 
 	renderTemplates(w, "car.html", http.StatusOK, carData)	
@@ -55,12 +80,21 @@ var templates = map[string]*template.Template{
 		"templates/base.html",
 		"templates/index.html",
 	)),
+	"serverError.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/serverError.html",
+	)),
+	"notFound.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/notFound.html",
+	)),
 }
 
 func renderTemplates(w http.ResponseWriter, page string, statusCode int, data any) {
 	tmpl, ok := templates[page]
 	if !ok {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		log.Printf("Template error: '%s' not found in templates map", page)
+		renderServerError(w)
 		return
 	}
 
@@ -70,10 +104,25 @@ func renderTemplates(w http.ResponseWriter, page string, statusCode int, data an
 
 	if err != nil {
 		log.Println("TEMPLATE RENDERING ERROR:", err) 
-        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-        return
+
+		//Infinite Loop Safety Check
+		if page == "serverError.html" {
+			http.Error(w, "Internal Server Error (Critical Layout Error)", http.StatusInternalServerError)
+			return
+		}
+
+		renderServerError(w)
+		return
 	}
 	
 	w.WriteHeader(statusCode)
 	buf.WriteTo(w)
+}
+
+func renderServerError(w http.ResponseWriter) {
+	renderTemplates(w, "serverError.html", http.StatusInternalServerError, nil)
+}
+
+func renderNotFound(w http.ResponseWriter) {
+	renderTemplates(w, "notFound.html", http.StatusNotFound, nil)
 }

@@ -6,10 +6,13 @@
                 <div class="fleet-grid" id="upperStagingGrid"></div>
             </div>
             <h2 class="section-title">Explore Available Fleet</h2>
-            <div class="controls-panel">
-                <input type="text" id="searchFilter" placeholder="Search elite assets (e.g., BMW, Audi, Sedan)...">
+            <form action="/models" method="GET" class="controls-panel">
+                <input type="text" name="search" id="searchFilter"
+                        value="{{.SearchQuery}}"
+                        placeholder="Search elite assets (e.g., BMW, Audi, Sedan)...">
+                <button type="submit" style="display: none;">Search</button>
                 <select id="categoryFilter"><option value="">All Categories</option></select>
-            </div>
+            </form>
 
             <div class="fleet-grid" id="mainFleetGrid">
                 {{range .}}
