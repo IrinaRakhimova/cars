@@ -21,7 +21,6 @@ var globalCache = &CarCache{
 	CacheTTL: 5 * time.Minute,
 }
 
-// IsStale checks if the cache needs to be refreshed from the backend API.
 func (c *CarCache) IsStale() bool {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
@@ -54,8 +53,8 @@ func (c *CarCache) Update(freshModels []Model, freshManus []Manufacturer, freshC
 }
 
 func (c *CarCache) Search(query string) []Model {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 
 	if query == "" {
 		return c.Models
@@ -66,7 +65,11 @@ func (c *CarCache) Search(query string) []Model {
 
 	for _, car := range c.Models {
 		nameMatch := strings.Contains(strings.ToLower(car.Name), query)
-		engineMatch := strings.Contains(strings.ToLower(car.Engine), query)
+		if nameMatch {
+			filtered = append(filtered, car)
+		}
 	}
+
+	return filtered
 }
 

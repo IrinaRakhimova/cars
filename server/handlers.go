@@ -14,14 +14,24 @@ func homePageHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
-	carModelsData, err := fetchModels()
-	if err != nil {
-		log.Println(err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
+	if globalCache.IsStale() {
+		if err := fetchAllAndWarmUpCache(); err != nil {
+			log.Println("Cache warming failed:", err)
+			renderServerError(w)
+			return
+		}
 	}
 
-	renderTemplates(w, "carModels.html", http.StatusOK, carModelsData)
+	query := r.URL.Query().Get("search")
+
+	carModelsData := globalCache.Search(query)
+
+	carModelsPageData := carModelsPageData{
+		Cars: carModelsData,
+		SearchQuery: query,
+	}
+
+	renderTemplates(w, "carModels.html", http.StatusOK, carModelsPageData)
 }
 
 func carPageHandler(w http.ResponseWriter, r *http.Request) {

@@ -28,3 +28,8 @@ type Category struct {
     ID int `json:"id"`
     Name string `json:"name"`
 }
+
+type carModelsPageData struct {
+    Cars []Model
+    SearchQuery string
+}
