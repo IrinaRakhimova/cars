@@ -1,9 +1,9 @@
-package main 
+package main
 
 import (
 	"fmt"
-	"net/http"
 	"log"
+	"net/http"
 )
 
 const port = ":8080"
@@ -14,12 +14,12 @@ func main() {
 	http.HandleFunc("GET /{$}", homePageHandler)
 	http.HandleFunc("GET /models", carModelsPageHandler)
 	http.HandleFunc("GET /models/{id}", carPageHandler)
-	
+
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		renderNotFound(w)
 	})
 
-	fmt.Println("Server is running at http://localhost" + port )
+	fmt.Println("Server is running at http://localhost" + port)
 	err := http.ListenAndServe(port, nil)
 
 	if err != nil {

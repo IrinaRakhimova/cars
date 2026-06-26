@@ -1,39 +1,39 @@
 package main
 
 type Model struct {
-	ID int `json:"id"`
-    Name string `json:"name"`
-    ManufacturerId int `json:"manufacturerId"`
-    CategoryId int `json:"categoryId"`
-    Year int `json:"year"`
-    Specifications Specifications `json:"specifications"`
-    Image string `json:"image"`
+	ID             int            `json:"id"`
+	Name           string         `json:"name"`
+	ManufacturerId int            `json:"manufacturerId"`
+	CategoryId     int            `json:"categoryId"`
+	Year           int            `json:"year"`
+	Specifications Specifications `json:"specifications"`
+	Image          string         `json:"image"`
 }
 
 type Specifications struct {
-	Engine string `json:"engine"`
-    Horsepower int `json:"horsepower"`
-    Transmission string `json:"transmission"`
-    Drivetrain string `json:"drivetrain"`
+	Engine       string `json:"engine"`
+	Horsepower   int    `json:"horsepower"`
+	Transmission string `json:"transmission"`
+	Drivetrain   string `json:"drivetrain"`
 }
 
 type Manufacturer struct {
-	ID int `json:"id"`
-    Name string `json:"name"`
-    Country string `json:"country"`
-    FoundingYear int `json:"foundingYear"`
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	Country      string `json:"country"`
+	FoundingYear int    `json:"foundingYear"`
 }
 
 type Category struct {
-    ID int `json:"id"`
-    Name string `json:"name"`
+	ID   int    `json:"id"`
+	Name string `json:"name"`
 }
 
 type carModelsPageData struct {
-    Cars []Model
-    SearchQuery string
-    YearOptions []string
-    EngineOptions []string
-    YearFilter string
-    EngineFilter string
+	Cars          []Model
+	SearchQuery   string
+	YearOptions   []string
+	EngineOptions []string
+	YearFilter    string
+	EngineFilter  string
 }

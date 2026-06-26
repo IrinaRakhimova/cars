@@ -9,8 +9,6 @@ import (
 	"time"
 )
 
-
-
 func fetchModels() ([]Model, error) {
 	resp, err := http.Get(api + "/models")
 	if err != nil {
@@ -115,9 +113,9 @@ func fetchAllAndWarmUpCache() error {
 	}
 
 	//Lock and update everything in the global cache at once
-	
-	/*"I am about to change this data. Block everyone else. 
-	If anyone tries to read the cache (.RLock()) or write to the cache (.Lock()), 
+
+	/*"I am about to change this data. Block everyone else.
+	If anyone tries to read the cache (.RLock()) or write to the cache (.Lock()),
 	make them wait in line until I am completely finished."*/
 	globalCache.mu.Lock()
 	defer globalCache.mu.Unlock()

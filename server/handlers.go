@@ -1,12 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"html/template"
 	"log"
 	"net/http"
-	"strings"
-	"bytes"
 	"strconv"
+	"strings"
 )
 
 func homePageHandler(w http.ResponseWriter, r *http.Request) {
@@ -32,12 +32,12 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 	carModelsData := globalCache.Search(query, year, engine)
 
 	carModelsPageData := carModelsPageData{
-		Cars: carModelsData,
-		SearchQuery: query,
-		YearOptions: years,
+		Cars:          carModelsData,
+		SearchQuery:   query,
+		YearOptions:   years,
 		EngineOptions: engines,
-		YearFilter: yearStr,
-		EngineFilter: engine,
+		YearFilter:    yearStr,
+		EngineFilter:  engine,
 	}
 
 	renderTemplates(w, "carModels.html", http.StatusOK, carModelsPageData)
@@ -75,7 +75,7 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Car ID %s not found in cache. Falling back to API...", carIDStr)
 
 		var err error
-		carData, err = fetchCarById(carIDStr) 
+		carData, err = fetchCarById(carIDStr)
 		if err != nil {
 			log.Println(err)
 			http.Error(w, "Car Not Found", http.StatusNotFound)
@@ -83,7 +83,7 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	renderTemplates(w, "car.html", http.StatusOK, carData)	
+	renderTemplates(w, "car.html", http.StatusOK, carData)
 }
 
 var templates = map[string]*template.Template{
@@ -122,7 +122,7 @@ func renderTemplates(w http.ResponseWriter, page string, statusCode int, data an
 	err := tmpl.ExecuteTemplate(&buf, "base", data)
 
 	if err != nil {
-		log.Println("TEMPLATE RENDERING ERROR:", err) 
+		log.Println("TEMPLATE RENDERING ERROR:", err)
 
 		//Infinite Loop Safety Check
 		if page == "serverError.html" {
@@ -133,7 +133,7 @@ func renderTemplates(w http.ResponseWriter, page string, statusCode int, data an
 		renderServerError(w)
 		return
 	}
-	
+
 	w.WriteHeader(statusCode)
 	buf.WriteTo(w)
 }
