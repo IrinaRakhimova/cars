@@ -21,8 +21,28 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	years := []string{"2023", "2024"}
-	engines := []string{"2.0L Inline-4", "3.5L V6"}
+
+	models := globalCache.Get()
+
+	years := []string{}
+	engines := []string{}
+
+	seenYears := make(map[string]bool)
+	seenEngines := make(map[string]bool)
+
+	for _, car := range models {
+		yearStr := strconv.Itoa(car.Year)
+
+		if !seenYears[yearStr] {
+			seenYears[yearStr] = true
+			years = append(years, yearStr)
+		}
+		
+		if !seenEngines[car.Specifications.Engine] {
+			seenEngines[car.Specifications.Engine] = true
+			engines = append(engines, car.Specifications.Engine)
+		}
+	}
 
 	query := r.URL.Query().Get("search")
 	yearStr := r.URL.Query().Get("year")
