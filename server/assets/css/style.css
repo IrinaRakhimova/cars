@@ -230,6 +230,33 @@
         .controls-panel input, .controls-panel select { padding: 0.85rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; background-color: #ffffff; color: var(--text-dark); outline: none; }
         .controls-panel input { flex: 2; }
         .controls-panel select { flex: 1; cursor: pointer; }
+        .controls-panel button {
+            align-self: stretch;
+            background-color: var(--showroom-dark);
+            color: #ffffff;
+            border: 1px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 0 1.5rem;
+            min-width: 120px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+        }
+        .controls-panel button:hover {
+            background-color: var(--accent-gold);
+            color: #000000;
+            box-shadow: 0 8px 22px rgba(197, 160, 89, 0.32);
+            transform: translateY(-1px);
+        }
+        .controls-panel button:focus-visible {
+            outline: 3px solid rgba(197, 160, 89, 0.35);
+            outline-offset: 2px;
+        }
 
         .fleet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 2rem; }
         .split-active .fleet-grid, .three-car-overlay-active .fleet-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; }
@@ -317,4 +344,8 @@
             .car-detail-layout { width: 100vw; height: 100vh; }
             .car-detail-layout .modal-content-panel { min-height: 560px; }
             .modal-content-panel { border-left: none; border-top: 3px solid var(--accent-gold); }
+            .controls-panel { flex-wrap: wrap; }
+            .controls-panel input { flex-basis: 100%; }
+            .controls-panel select { min-width: 0; }
+            .controls-panel button { min-height: 48px; }
         }
