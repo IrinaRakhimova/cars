@@ -52,20 +52,24 @@ func (c *CarCache) Update(freshModels []Model, freshManus []Manufacturer, freshC
 	c.LastUpdated = time.Now()
 }
 
-func (c *CarCache) Search(query string) []Model {
+func (c *CarCache) Search(query string, year int, engine string) []Model {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
-	if query == "" {
+	if query == "" && year == 0 && engine == "" {
 		return c.Models
 	}
 
 	query = strings.ToLower(query)
+	engine = strings.ToLower(engine)
+
 	var filtered []Model
 
 	for _, car := range c.Models {
-		nameMatch := strings.Contains(strings.ToLower(car.Name), query)
-		if nameMatch {
+		nameMatch := query == "" || strings.Contains(strings.ToLower(car.Name), query)
+		yearMatch := year == 0 || car.Year == year
+		engineMatch := engine == "" || strings.Contains(strings.ToLower(car.Specifications.Engine), engine)
+		if nameMatch && yearMatch && engineMatch {
 			filtered = append(filtered, car)
 		}
 	}

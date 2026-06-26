@@ -32,4 +32,8 @@ type Category struct {
 type carModelsPageData struct {
     Cars []Model
     SearchQuery string
+    YearOptions []string
+    EngineOptions []string
+    YearFilter string
+    EngineFilter string
 }

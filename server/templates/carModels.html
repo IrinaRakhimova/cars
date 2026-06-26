@@ -9,9 +9,28 @@
             <form action="/models" method="GET" class="controls-panel">
                 <input type="text" name="search" id="searchFilter"
                         value="{{.SearchQuery}}"
-                        placeholder="Search elite assets (e.g., BMW, Audi, Sedan)...">
-                <select id="categoryFilter"><option value="">Year</option></select>
-                <select id="categoryFilter"><option value="">Engine</option></select>        
+                        placeholder="Search elite assets (e.g., BMW, Audi, Sedan)..."
+                >
+
+                <select id="engineOptions" name="engine">
+                    <option value="">Engine</option>
+                    {{$currentEngine := .EngineFilter}}
+                    {{range .EngineOptions}}                       
+                        <option value="{{.}}" {{if eq . $currentEngine}}selected{{end}}>
+                            {{.}}
+                        </option>
+                    {{end}}
+                </select>
+
+                <select id="yearOptions" name="year">
+                    <option value="">Year</option>
+                    {{$currentYear := .YearFilter}}
+                    {{range .YearOptions}}                   
+                        <option value="{{.}}" {{if eq . $currentYear}}selected{{end}}>
+                            {{.}}
+                        </option>
+                    {{end}}
+                </select>        
                 <button type="submit">Search</button>
             </form>
 

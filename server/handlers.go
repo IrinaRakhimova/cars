@@ -21,14 +21,23 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	years := []string{"2023", "2024"}
+	engines := []string{"2.0L Inline-4", "3.5L V6"}
 
 	query := r.URL.Query().Get("search")
+	yearStr := r.URL.Query().Get("year")
+	year, _ := strconv.Atoi(yearStr)
+	engine := r.URL.Query().Get("engine")
 
-	carModelsData := globalCache.Search(query)
+	carModelsData := globalCache.Search(query, year, engine)
 
 	carModelsPageData := carModelsPageData{
 		Cars: carModelsData,
 		SearchQuery: query,
+		YearOptions: years,
+		EngineOptions: engines,
+		YearFilter: yearStr,
+		EngineFilter: engine,
 	}
 
 	renderTemplates(w, "carModels.html", http.StatusOK, carModelsPageData)
