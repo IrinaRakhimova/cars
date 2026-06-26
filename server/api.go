@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"sync"
 	"time"
 )
 
@@ -82,34 +81,47 @@ func fetchCarById(id string) (Model, error) {
 func fetchAllAndWarmUpCache() error {
 	log.Println("Warming up the cache...")
 
-	var wg sync.WaitGroup
-	var errModels, errManus, errCats error
+	type modelsRes struct {
+		data []Model
+		err error
+	}
 
-	var freshModels []Model
-	var freshManus []Manufacturer
-	var freshCats []Category
+	type manusRes struct {
+		data []Manufacturer
+		err error
+	}
 
-	wg.Add(3)
+	type catsRes struct {
+		data []Category
+		err error
+	}
+	
+
+	modelsChan := make(chan modelsRes, 1)
+	manusChan := make(chan manusRes, 1)
+	catsChan := make(chan catsRes, 1)
 
 	go func() {
-		defer wg.Done()
-		freshModels, errModels = fetchModels()
+		d, e := fetchModels()
+		modelsChan <- modelsRes{data: d, err: e}
 	}()
 
 	go func() {
-		defer wg.Done()
-		freshManus, errManus = fetchManufacturers()
+		d, e := fetchManufacturers()
+		manusChan <- manusRes{data: d, err: e}
 	}()
 
 	go func() {
-		defer wg.Done()
-		freshCats, errCats = fetchCategories()
+		d, e := fetchCategories()
+		catsChan <- catsRes{data: d, err: e}
 	}()
 
-	wg.Wait()
+	mRes := <-modelsChan
+	manRes := <-manusChan
+	cRes := <-catsChan
 
-	if errModels != nil || errManus != nil || errCats != nil {
-		return fmt.Errorf("failed to warm cache: modelsErr=%v, manusErr=%v, catsErr=%v", errModels, errManus, errCats)
+	if mRes.err != nil || manRes.err != nil || cRes.err != nil {
+		return fmt.Errorf("failed to warm cache: modelsErr=%v, manusErr=%v, catsErr=%v", mRes.err, manRes.err, cRes.err)
 	}
 
 	//Lock and update everything in the global cache at once
@@ -120,13 +132,13 @@ func fetchAllAndWarmUpCache() error {
 	globalCache.mu.Lock()
 	defer globalCache.mu.Unlock()
 
-	globalCache.Models = freshModels
+	globalCache.Models = mRes.data
 
-	for _, m := range freshManus {
+	for _, m := range manRes.data {
 		globalCache.Manufacturers[m.ID] = m
 	}
 
-	for _, c := range freshCats {
+	for _, c := range cRes.data{
 		globalCache.Categories[c.ID] = c
 	}
 
