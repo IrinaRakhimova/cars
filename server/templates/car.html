@@ -15,16 +15,21 @@
                     <li><strong>Transmission:</strong> {{.Specifications.Transmission}}</li>
                     <li><strong>Drivetrain:</strong> {{.Specifications.Drivetrain}}</li>
                 </ul>
-                <div class="calculator-zone">
+                <form class="calculator-zone" action="/models/{{.ID}}" method="GET">
                     <label for="rentalDaysSelect">Select Rental Period</label>
-                    <select id="rentalDaysSelect"></select>
+                    <select id="rentalDaysSelect" name="days" onchange="this.form.requestSubmit()">
+                        {{range .RentalPeriods}}
+                        <option value="{{.Days}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>
+                        {{end}}
+                    </select>
                     <div class="price-summary-row" id="priceDisplayRow">
                         <span style="color: #666;">Estimated Total:</span>
-                        <span id="estimatedTotalAmount" style="font-size: 1.4rem; font-weight: 700; color: var(--showroom-dark);"></span>
+                        <span id="estimatedTotalAmount" style="font-size: 1.4rem; font-weight: 700; color: var(--showroom-dark);">{{.EstimatedTotal}}</span>
                     </div>
-                </div>
+                    <noscript><button type="submit">Calculate</button></noscript>
+                </form>
             </div> 
-            <div><button class="btn-luxury" id="modalSubmitButton">REQUEST</button></div>
+            <div><button type="button" class="btn-luxury" id="modalSubmitButton">REQUEST</button></div>
         </div>
     </div>
 </div>

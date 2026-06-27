@@ -37,7 +37,7 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 			seenYears[yearStr] = true
 			years = append(years, yearStr)
 		}
-		
+
 		if !seenEngines[car.Specifications.Engine] {
 			seenEngines[car.Specifications.Engine] = true
 			engines = append(engines, car.Specifications.Engine)
@@ -103,7 +103,8 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	renderTemplates(w, "car.html", http.StatusOK, carData)
+	pageData := buildCarPageData(carData, r.URL.Query().Get("days"))
+	renderTemplates(w, "car.html", http.StatusOK, pageData)
 }
 
 var templates = map[string]*template.Template{

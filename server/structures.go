@@ -37,3 +37,15 @@ type carModelsPageData struct {
 	YearFilter    string
 	EngineFilter  string
 }
+
+type RentalPeriod struct {
+	Days     int
+	Label    string
+	Selected bool
+}
+
+type carPageData struct {
+	Model
+	RentalPeriods  []RentalPeriod
+	EstimatedTotal string
+}
