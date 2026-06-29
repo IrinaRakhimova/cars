@@ -49,3 +49,14 @@ type carPageData struct {
 	RentalPeriods  []RentalPeriod
 	EstimatedTotal string
 }
+
+type rentalRequestPageData struct {
+	Car            Model
+	Days           int
+	PeriodLabel    string
+	EstimatedTotal string
+	CustomerName   string
+	CustomerPhone  string
+	Error          string
+	Submitted      bool
+}

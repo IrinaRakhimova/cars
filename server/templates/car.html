@@ -15,7 +15,7 @@
                     <li><strong>Transmission:</strong> {{.Specifications.Transmission}}</li>
                     <li><strong>Drivetrain:</strong> {{.Specifications.Drivetrain}}</li>
                 </ul>
-                <form class="calculator-zone" action="/models/{{.ID}}" method="GET">
+                <form id="rentalSelection" class="calculator-zone" action="/models/{{.ID}}" method="GET">
                     <label for="rentalDaysSelect">Select Rental Period</label>
                     <select id="rentalDaysSelect" name="days" onchange="this.form.requestSubmit()">
                         {{range .RentalPeriods}}
@@ -29,7 +29,9 @@
                     <noscript><button type="submit">Calculate</button></noscript>
                 </form>
             </div> 
-            <div><button type="button" class="btn-luxury" id="modalSubmitButton">REQUEST</button></div>
+            <div>
+                <button type="submit" form="rentalSelection" formaction="/models/{{.ID}}/request" class="btn-luxury" id="modalSubmitButton">REQUEST</button>
+            </div>
         </div>
     </div>
 </div>

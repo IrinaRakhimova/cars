@@ -17,21 +17,12 @@ var allowedRentalDays = []int{1, 3, 7, 14, 30}
 
 func buildCarPageData(car Model, requestedDays string) carPageData {
 	days := validRentalDays(requestedDays)
-	dailyRate := dailyRateCentsByCategory[car.CategoryId]
-	if dailyRate == 0 {
-		dailyRate = defaultDailyRateCents
-	}
 
 	periods := make([]RentalPeriod, 0, len(allowedRentalDays))
 	for _, periodDays := range allowedRentalDays {
-		label := fmt.Sprintf("%d days", periodDays)
-		if periodDays == 1 {
-			label = "1 day"
-		}
-
 		periods = append(periods, RentalPeriod{
 			Days:     periodDays,
-			Label:    label,
+			Label:    rentalPeriodLabel(periodDays),
 			Selected: periodDays == days,
 		})
 	}
@@ -39,8 +30,25 @@ func buildCarPageData(car Model, requestedDays string) carPageData {
 	return carPageData{
 		Model:          car,
 		RentalPeriods:  periods,
-		EstimatedTotal: formatCents(dailyRate * days),
+		EstimatedTotal: rentalEstimate(car, days),
 	}
+}
+
+func rentalEstimate(car Model, days int) string {
+	dailyRate := dailyRateCentsByCategory[car.CategoryId]
+	if dailyRate == 0 {
+		dailyRate = defaultDailyRateCents
+	}
+
+	return formatCents(dailyRate * days)
+}
+
+func rentalPeriodLabel(days int) string {
+	if days == 1 {
+		return "1 day"
+	}
+
+	return fmt.Sprintf("%d days", days)
 }
 
 func validRentalDays(value string) int {

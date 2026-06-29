@@ -1,0 +1,48 @@
+{{define "main"}}
+<div class="modal-overlay car-detail-layout">
+    <div class="modal-image-panel">
+        <img src="http://localhost:3000/api/images/{{.Car.Image}}" alt="{{.Car.Name}}">
+    </div>
+    <div class="modal-content-panel">
+        <a href="/models/{{.Car.ID}}?days={{.Days}}" class="close-modal-btn" aria-label="Back to car details">&times;</a>
+        <div class="panel-view-state active-slice">
+            {{if .Submitted}}
+            <div class="request-success" role="status">
+                <p class="request-eyebrow">Request received</p>
+                <h1>Thank you, {{.CustomerName}}</h1>
+                <p>We will call {{.CustomerPhone}} to confirm your {{.PeriodLabel}} rental of the {{.Car.Name}}.</p>
+                <div class="request-summary">
+                    <span>Estimated total</span>
+                    <strong>{{.EstimatedTotal}}</strong>
+                </div>
+            </div>
+            <a href="/models" class="btn-luxury request-action">Return to fleet</a>
+            {{else}}
+            <div>
+                <p class="request-eyebrow">Rental request</p>
+                <h1 class="request-title">{{.Car.Name}}</h1>
+                <div class="request-summary">
+                    <span>{{.PeriodLabel}}</span>
+                    <strong>{{.EstimatedTotal}}</strong>
+                </div>
+
+                {{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
+
+                <form id="customerRequest" action="/models/{{.Car.ID}}/request" method="POST">
+                    <input type="hidden" name="days" value="{{.Days}}">
+                    <div class="luxury-input-group">
+                        <label for="customerName">Name</label>
+                        <input id="customerName" name="customer_name" value="{{.CustomerName}}" autocomplete="name" maxlength="100" required>
+                    </div>
+                    <div class="luxury-input-group">
+                        <label for="customerPhone">Phone</label>
+                        <input id="customerPhone" name="customer_phone" value="{{.CustomerPhone}}" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" required>
+                    </div>
+                </form>
+            </div>
+            <button type="submit" form="customerRequest" class="btn-luxury">Send request</button>
+            {{end}}
+        </div>
+    </div>
+</div>
+{{end}}

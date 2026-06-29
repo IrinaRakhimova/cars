@@ -14,6 +14,8 @@ func main() {
 	http.HandleFunc("GET /{$}", homePageHandler)
 	http.HandleFunc("GET /models", carModelsPageHandler)
 	http.HandleFunc("GET /models/{id}", carPageHandler)
+	http.HandleFunc("GET /models/{id}/request", rentalRequestPageHandler)
+	http.HandleFunc("POST /models/{id}/request", rentalRequestSubmitHandler)
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		renderNotFound(w)

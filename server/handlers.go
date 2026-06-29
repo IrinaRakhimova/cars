@@ -2,11 +2,13 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 func homePageHandler(w http.ResponseWriter, r *http.Request) {
@@ -64,47 +66,135 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func carPageHandler(w http.ResponseWriter, r *http.Request) {
-	pathParts := strings.Split(r.URL.Path, "/")
-	if len(pathParts) < 3 || pathParts[2] == "" {
-		http.NotFound(w, r)
-		return
-	}
-
-	carIDStr := pathParts[2]
-
+	carIDStr := r.PathValue("id")
 	carID, err := strconv.Atoi(carIDStr)
 	if err != nil {
 		http.Error(w, "Invalid Car ID format", http.StatusBadRequest)
 		return
 	}
 
-	models := globalCache.Get()
-
-	var carData Model
-	found := false
-
-	for _, car := range models {
-		if car.ID == carID {
-			carData = car
-			found = true
-			break
-		}
-	}
-
-	if !found {
-		log.Printf("Car ID %s not found in cache. Falling back to API...", carIDStr)
-
-		var err error
-		carData, err = fetchCarById(carIDStr)
-		if err != nil {
-			log.Println(err)
-			http.Error(w, "Car Not Found", http.StatusNotFound)
-			return
-		}
+	carData, err := findCarByID(carID)
+	if err != nil {
+		log.Println(err)
+		http.Error(w, "Car Not Found", http.StatusNotFound)
+		return
 	}
 
 	pageData := buildCarPageData(carData, r.URL.Query().Get("days"))
 	renderTemplates(w, "car.html", http.StatusOK, pageData)
+}
+
+func rentalRequestPageHandler(w http.ResponseWriter, r *http.Request) {
+	car, ok := requestCar(w, r)
+	if !ok {
+		return
+	}
+
+	days := validRentalDays(r.URL.Query().Get("days"))
+	pageData := buildRentalRequestPageData(car, days)
+	renderTemplates(w, "request.html", http.StatusOK, pageData)
+}
+
+func rentalRequestSubmitHandler(w http.ResponseWriter, r *http.Request) {
+	car, ok := requestCar(w, r)
+	if !ok {
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Invalid form submission", http.StatusBadRequest)
+		return
+	}
+
+	days := validRentalDays(r.FormValue("days"))
+	pageData := buildRentalRequestPageData(car, days)
+	pageData.CustomerName = strings.TrimSpace(r.FormValue("customer_name"))
+	pageData.CustomerPhone = strings.TrimSpace(r.FormValue("customer_phone"))
+
+	pageData.Error = validateRentalRequest(pageData.CustomerName, pageData.CustomerPhone)
+	if pageData.Error != "" {
+		renderTemplates(w, "request.html", http.StatusUnprocessableEntity, pageData)
+		return
+	}
+
+	pageData.Submitted = true
+	renderTemplates(w, "request.html", http.StatusOK, pageData)
+}
+
+func requestCar(w http.ResponseWriter, r *http.Request) (Model, bool) {
+	carID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Invalid Car ID format", http.StatusBadRequest)
+		return Model{}, false
+	}
+
+	car, err := findCarByID(carID)
+	if err != nil {
+		log.Println(err)
+		http.Error(w, "Car Not Found", http.StatusNotFound)
+		return Model{}, false
+	}
+
+	return car, true
+}
+
+func findCarByID(carID int) (Model, error) {
+	for _, car := range globalCache.Get() {
+		if car.ID == carID {
+			return car, nil
+		}
+	}
+
+	log.Printf("Car ID %d not found in cache. Falling back to API...", carID)
+	car, err := fetchCarById(strconv.Itoa(carID))
+	if err != nil {
+		return Model{}, err
+	}
+	if car.ID != carID {
+		return Model{}, fmt.Errorf("car ID %d not found", carID)
+	}
+
+	return car, nil
+}
+
+func buildRentalRequestPageData(car Model, days int) rentalRequestPageData {
+	return rentalRequestPageData{
+		Car:            car,
+		Days:           days,
+		PeriodLabel:    rentalPeriodLabel(days),
+		EstimatedTotal: rentalEstimate(car, days),
+	}
+}
+
+func validateRentalRequest(name, phone string) string {
+	if name == "" {
+		return "Please enter your name."
+	}
+	if len(name) > 100 {
+		return "Name must be 100 characters or fewer."
+	}
+	if phone == "" {
+		return "Please enter your phone number."
+	}
+	if len(phone) > 30 {
+		return "Phone number must be 30 characters or fewer."
+	}
+
+	digits := 0
+	for _, character := range phone {
+		if unicode.IsDigit(character) {
+			digits++
+			continue
+		}
+		if !strings.ContainsRune("+ -()", character) {
+			return "Please enter a valid phone number."
+		}
+	}
+	if digits < 7 {
+		return "Phone number must contain at least 7 digits."
+	}
+
+	return ""
 }
 
 var templates = map[string]*template.Template{
@@ -115,6 +205,10 @@ var templates = map[string]*template.Template{
 	"car.html": template.Must(template.ParseFiles(
 		"templates/base.html",
 		"templates/car.html",
+	)),
+	"request.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/request.html",
 	)),
 	"index.html": template.Must(template.ParseFiles(
 		"templates/base.html",

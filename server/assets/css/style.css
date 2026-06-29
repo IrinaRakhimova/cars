@@ -311,6 +311,16 @@
         .calculator-zone select { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 6px; background: #fff; font-size: 1rem; outline: none; }
         .price-summary-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed #ccc; }
 
+        .request-eyebrow { color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 600; }
+        .request-title, .request-success h1 { margin: 0; color: var(--showroom-dark); font-size: 2rem; }
+        .request-summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background-color: var(--bg-light); border-left: 3px solid var(--accent-gold); padding: 1rem; margin: 1.5rem 0; }
+        .request-summary span { color: #666666; }
+        .request-summary strong { color: var(--showroom-dark); white-space: nowrap; }
+        .form-error { background-color: #fff1f2; color: #9f1239; border-left: 3px solid #be123c; padding: 0.75rem 1rem; margin: 0 0 1rem; }
+        .request-success { margin-top: 2rem; }
+        .request-success > p:not(.request-eyebrow) { color: #555555; line-height: 1.6; }
+        .request-action { text-align: center; text-decoration: none; }
+
         .center-popup-backdrop { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; }
         .center-popup-card { background-color: #ffffff; width: 100%; max-width: 460px; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 1px solid rgba(197, 160, 89, 0.3); padding: 2.5rem; box-sizing: border-box; text-align: center; animation: centerPopupReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes centerPopupReveal { from { opacity: 0; transform: scale(0.95) translateY(15px); } to { opacity: 1; transform: scale(1) translateY(0); } }
