@@ -18,6 +18,7 @@
         <div class="nav-tabs-wrapper">
             <a href="/" class="nav-tab-item" id="tabHome">Showroom</a>
             <a href="/models" class="nav-tab-item" id="tabFleet">Our Fleet</a>
+            <a href="/compare" class="nav-tab-item" id="tabCompare">Compare (<span id="compareCount">0</span>)</a>
         </div>
     </header>
 
@@ -35,11 +36,53 @@
             ? document.getElementById("tabHome")
             : currentPath.startsWith("/models")
                 ? document.getElementById("tabFleet")
-                : null;
+                : currentPath.startsWith("/compare")
+                    ? document.getElementById("tabCompare")
+                    : null;
 
         if (activeTab) {
             activeTab.classList.add("active-tab");
         }
+
+        fetch("/compare/count", { headers: { "Accept": "application/json" } })
+            .then(response => response.ok ? response.json() : Promise.reject())
+            .then(data => {
+                document.getElementById("compareCount").textContent = data.count;
+            })
+            .catch(() => {});
+
+        document.querySelectorAll(".compare-add-form").forEach(form => {
+            form.addEventListener("submit", async event => {
+                event.preventDefault();
+
+                const button = form.querySelector("button[type='submit']");
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        headers: { "Accept": "application/json" }
+                    });
+
+                    if (response.status === 409) {
+                        window.location.href = "/compare?limit=1";
+                        return;
+                    }
+                    if (!response.ok) {
+                        throw new Error("Could not add car to comparison");
+                    }
+
+                    const data = await response.json();
+                    button.type = "button";
+                    button.textContent = "Added to compare";
+                    button.classList.add("compare-button-added");
+                    document.getElementById("compareCount").textContent = data.count;
+                } catch (error) {
+                    button.disabled = false;
+                    form.submit();
+                }
+            });
+        });
     </script>
 </body>
 </html>

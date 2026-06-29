@@ -33,6 +33,7 @@ type Category struct {
 
 type carModelsPageData struct {
 	Cars          []Model
+	ComparedCars  map[int]bool
 	SearchQuery   string
 	YearOptions   []string
 	EngineOptions []string
@@ -43,6 +44,13 @@ type carModelsPageData struct {
 type homePageData struct {
 	Recommendations []Model
 	HasVisitHistory bool
+	ComparedCars    map[int]bool
+}
+
+type comparePageData struct {
+	Cars         []Model
+	MaximumCars  int
+	LimitReached bool
 }
 
 type RentalPeriod struct {
@@ -54,6 +62,7 @@ type RentalPeriod struct {
 type carPageData struct {
 	Car Model
 	Manufacturer Manufacturer
+	IsCompared     bool
 	Days           int
 	RentalPeriods  []RentalPeriod
 	EstimatedTotal string

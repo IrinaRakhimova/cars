@@ -24,9 +24,10 @@
                     {{end}}
                 </p>
                 <div class="horizontal-roll" id="homepageRecommendationsGrid">
+                    {{$comparedCars := .ComparedCars}}
                     {{range .Recommendations}}
-                        <a href="/models/{{.ID}}" class="recommendation-card-link">
-                            <article class="fleet-card">
+                        <article class="fleet-card recommendation-card">
+                            <a href="/models/{{.ID}}" class="recommendation-card-link">
                                 <div class="image-viewport">
                                     <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
                                 </div>
@@ -38,8 +39,15 @@
                                         <p>{{.Specifications.Horsepower}} HP</p>
                                     </div>
                                 </div>
-                            </article>
-                        </a>
+                            </a>
+                            <form action="/compare/{{.ID}}" method="POST" class="compare-card-action compare-add-form">
+                                {{if index $comparedCars .ID}}
+                                    <button type="button" class="compare-button compare-button-added" disabled>Added to compare</button>
+                                {{else}}
+                                    <button type="submit" class="compare-button">Add to compare</button>
+                                {{end}}
+                            </form>
+                        </article>
                     {{else}}
                         <p class="no-assets">Recommendations will appear when the fleet is available.</p>
                     {{end}}

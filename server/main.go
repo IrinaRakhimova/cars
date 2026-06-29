@@ -16,6 +16,10 @@ func main() {
 	http.HandleFunc("GET /models/{id}", carPageHandler)
 	http.HandleFunc("GET /models/{id}/request", rentalRequestPageHandler)
 	http.HandleFunc("POST /models/{id}/request", rentalRequestSubmitHandler)
+	http.HandleFunc("GET /compare", comparePageHandler)
+	http.HandleFunc("GET /compare/count", compareCountHandler)
+	http.HandleFunc("POST /compare/{id}", addToCompareHandler)
+	http.HandleFunc("POST /compare/{id}/remove", removeFromCompareHandler)
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		renderNotFound(w)

@@ -27,6 +27,7 @@ func homePageHandler(w http.ResponseWriter, r *http.Request) {
 	pageData := homePageData{
 		Recommendations: recommendations,
 		HasVisitHistory: hasVisitHistory,
+		ComparedCars:    comparedCarSet(r),
 	}
 	renderTemplates(w, "index.html", http.StatusOK, pageData)
 }
@@ -71,6 +72,7 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 
 	carModelsPageData := carModelsPageData{
 		Cars:          carModelsData,
+		ComparedCars:  comparedCarSet(r),
 		SearchQuery:   query,
 		YearOptions:   years,
 		EngineOptions: engines,
@@ -103,6 +105,7 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 
 	pageData := buildCarPageData(carData, r.URL.Query().Get("days"))
 	pageData.Manufacturer = manData
+	pageData.IsCompared = comparedCarSet(r)[carData.ID]
 
 	rememberVisitedCar(w, r, carData.ID)
 	renderTemplates(w, "car.html", http.StatusOK, pageData)
@@ -272,6 +275,10 @@ var templates = map[string]*template.Template{
 	"index.html": template.Must(template.ParseFiles(
 		"templates/base.html",
 		"templates/index.html",
+	)),
+	"compare.html": template.Must(template.ParseFiles(
+		"templates/base.html",
+		"templates/compare.html",
 	)),
 	"serverError.html": template.Must(template.ParseFiles(
 		"templates/base.html",

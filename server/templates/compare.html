@@ -1,0 +1,52 @@
+{{define "main"}}
+<section class="compare-page container">
+    <div class="compare-heading">
+        <div>
+            <p class="request-eyebrow">Side-by-side review</p>
+            <h1>Compare Cars</h1>
+        </div>
+        <p>Select up to {{.MaximumCars}} cars from the fleet.</p>
+    </div>
+
+    {{if .LimitReached}}
+        <p class="compare-limit-message" role="alert">You can compare a maximum of {{.MaximumCars}} cars. Remove one before adding another.</p>
+    {{end}}
+
+    {{if .Cars}}
+        <div class="compare-table-wrapper">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Feature</th>
+                        {{range .Cars}}
+                            <th scope="col">
+                                <a href="/models/{{.ID}}" class="compare-car-heading">
+                                    <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
+                                    <span>{{.Name}}</span>
+                                </a>
+                                <form action="/compare/{{.ID}}/remove" method="POST">
+                                    <button type="submit" class="compare-remove-button">Remove</button>
+                                </form>
+                            </th>
+                        {{end}}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Year</th>{{range .Cars}}<td>{{.Year}}</td>{{end}}</tr>
+                    <tr><th scope="row">Engine</th>{{range .Cars}}<td>{{.Specifications.Engine}}</td>{{end}}</tr>
+                    <tr><th scope="row">Horsepower</th>{{range .Cars}}<td>{{.Specifications.Horsepower}} HP</td>{{end}}</tr>
+                    <tr><th scope="row">Transmission</th>{{range .Cars}}<td>{{.Specifications.Transmission}}</td>{{end}}</tr>
+                    <tr><th scope="row">Drivetrain</th>{{range .Cars}}<td>{{.Specifications.Drivetrain}}</td>{{end}}</tr>
+                </tbody>
+            </table>
+        </div>
+        <a href="/models" class="compare-fleet-link">Add another car</a>
+    {{else}}
+        <div class="compare-empty-state">
+            <h2>Your comparison is empty</h2>
+            <p>Add cars from the fleet to compare their specifications here.</p>
+            <a href="/models" class="btn-explore-fleet">Explore the fleet</a>
+        </div>
+    {{end}}
+</section>
+{{end}}

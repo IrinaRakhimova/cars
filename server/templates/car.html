@@ -39,7 +39,14 @@
                     <noscript><button type="submit">Calculate</button></noscript>
                 </form>
             </div> 
-            <div>
+            <div class="detail-actions">
+                <form action="/compare/{{.Car.ID}}" method="POST" class="compare-add-form">
+                    {{if .IsCompared}}
+                        <button type="button" class="compare-button compare-button-large compare-button-added" disabled>Added to compare</button>
+                    {{else}}
+                        <button type="submit" class="compare-button compare-button-large">Add to compare</button>
+                    {{end}}
+                </form>
                 <a href="/models/{{.Car.ID}}/request?days={{.Days}}" class="btn-luxury request-action" id="modalSubmitButton">REQUEST</a>
             </div>
         </div>

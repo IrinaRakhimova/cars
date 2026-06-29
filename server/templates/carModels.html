@@ -35,9 +35,10 @@
             </form>
 
             <div class="fleet-grid" id="mainFleetGrid">
+                {{$comparedCars := .ComparedCars}}
                 {{range .Cars}}
-                    <a href="/models/{{.ID}}" class="car-card-link">
-                        <div class="fleet-card">
+                    <article class="fleet-card">
+                        <a href="/models/{{.ID}}" class="car-card-link">
                             <div class="image-viewport">
                                 <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}" class="car-image">
                             </div>
@@ -49,8 +50,15 @@
                                     <p>Horsepower: <strong>{{.Specifications.Horsepower}} HP</strong></p>
                                 </div>
                             </div>
-                        </div>
-                    </a>
+                        </a>
+                        <form action="/compare/{{.ID}}" method="POST" class="compare-card-action compare-add-form">
+                            {{if index $comparedCars .ID}}
+                                <button type="button" class="compare-button compare-button-added" disabled>Added to compare</button>
+                            {{else}}
+                                <button type="submit" class="compare-button">Add to compare</button>
+                            {{end}}
+                        </form>
+                    </article>
                 {{else}}
                     <div class="no-assets">No elite assets available at the moment.</div>
                 {{end}} 

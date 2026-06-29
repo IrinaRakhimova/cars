@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	maxVisitedCars        = 10
-	recommendationCount   = 4
+	maxVisitedCars      = 10
+	recommendationCount = 4
 )
 
 func visitedCarIDs(r *http.Request) []int {
@@ -23,7 +23,14 @@ func visitedCarIDs(r *http.Request) []int {
 }
 
 func parseVisitedCarIDs(value string) []int {
-	ids := make([]int, 0, maxVisitedCars)
+	return parseCarIDList(value, maxVisitedCars)
+}
+
+func parseCarIDList(value string, maximum int) []int {
+	if maximum <= 0 {
+		return nil
+	}
+	ids := make([]int, 0, maximum)
 	seen := make(map[int]bool)
 	for _, part := range strings.Split(value, "-") {
 		id, err := strconv.Atoi(part)
@@ -33,7 +40,7 @@ func parseVisitedCarIDs(value string) []int {
 
 		ids = append(ids, id)
 		seen[id] = true
-		if len(ids) == maxVisitedCars {
+		if len(ids) == maximum {
 			break
 		}
 	}
