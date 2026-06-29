@@ -16,7 +16,34 @@
                 </div>
             </div>
             <div class="container" style="margin-top: 1.5rem; position: relative; z-index: 20;">
-                <div class="horizontal-roll" id="homepageRecommendationsGrid"></div>
+                <p class="recommendation-note">
+                    {{if .HasVisitHistory}}
+                        Inspired by the cars you recently viewed.
+                    {{else}}
+                        Explore our newest selections. Your recommendations will adapt as you view cars.
+                    {{end}}
+                </p>
+                <div class="horizontal-roll" id="homepageRecommendationsGrid">
+                    {{range .Recommendations}}
+                        <a href="/models/{{.ID}}" class="recommendation-card-link">
+                            <article class="fleet-card">
+                                <div class="image-viewport">
+                                    <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
+                                </div>
+                                <div class="card-details">
+                                    <p class="recommendation-label">Recommended for you</p>
+                                    <h3>{{.Name}}</h3>
+                                    <div class="car-details">
+                                        <p>{{.Year}} · {{.Specifications.Engine}}</p>
+                                        <p>{{.Specifications.Horsepower}} HP</p>
+                                    </div>
+                                </div>
+                            </article>
+                        </a>
+                    {{else}}
+                        <p class="no-assets">Recommendations will appear when the fleet is available.</p>
+                    {{end}}
+                </div>
             </div>
         </div>     
     </div>

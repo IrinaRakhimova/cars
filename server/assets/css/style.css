@@ -245,6 +245,12 @@
         .horizontal-roll::-webkit-scrollbar-thumb { background-color: rgba(197, 160, 89, 0.4); border-radius: 10px; }
         .horizontal-roll .fleet-card { flex: 0 0 320px; scroll-snap-align: start; }
 
+        .recommendation-note { margin: 0 0 0.25rem 0.5rem; color: #666666; font-size: 0.9rem; }
+        .recommendation-card-link { flex: 0 0 320px; color: inherit; text-decoration: none; scroll-snap-align: start; }
+        .recommendation-card-link .fleet-card { height: 100%; }
+        .recommendation-label { margin: 0 0 0.45rem; color: var(--accent-gold); font-size: 0.7rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+        .recommendation-card-link .car-details p { margin: 0.45rem 0 0; color: #666666; }
+
         .controls-panel {
             background-color: var(--bg-light); padding: 1.25rem; border-radius: 12px; box-shadow: var(--card-shadow); display: flex; gap: 1rem; margin-bottom: 3rem; align-items: center;
         }

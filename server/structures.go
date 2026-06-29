@@ -40,6 +40,11 @@ type carModelsPageData struct {
 	EngineFilter  string
 }
 
+type homePageData struct {
+	Recommendations []Model
+	HasVisitHistory bool
+}
+
 type RentalPeriod struct {
 	Days     int
 	Label    string

@@ -13,7 +13,22 @@ import (
 )
 
 func homePageHandler(w http.ResponseWriter, r *http.Request) {
-	renderTemplates(w, "index.html", http.StatusOK, nil)
+	if globalCache.IsStale() {
+		if err := fetchAllAndWarmUpCache(); err != nil {
+			log.Println("Could not refresh cars for recommendations:", err)
+		}
+	}
+
+	recommendations, hasVisitHistory := recommendCars(
+		globalCache.Get(),
+		visitedCarIDs(r),
+		recommendationCount,
+	)
+	pageData := homePageData{
+		Recommendations: recommendations,
+		HasVisitHistory: hasVisitHistory,
+	}
+	renderTemplates(w, "index.html", http.StatusOK, pageData)
 }
 
 func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
@@ -89,6 +104,7 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 	pageData := buildCarPageData(carData, r.URL.Query().Get("days"))
 	pageData.Manufacturer = manData
 
+	rememberVisitedCar(w, r, carData.ID)
 	renderTemplates(w, "car.html", http.StatusOK, pageData)
 }
 
