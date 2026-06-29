@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 )
 
@@ -121,6 +122,21 @@ func rentalRequestSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	pageData.Error = validateRentalRequest(pageData.CustomerName, pageData.CustomerPhone)
 	if pageData.Error != "" {
 		renderTemplates(w, "request.html", http.StatusUnprocessableEntity, pageData)
+		return
+	}
+
+	request := rentalRequest{
+		CustomerName:   pageData.CustomerName,
+		CustomerPhone:  pageData.CustomerPhone,
+		CarID:          car.ID,
+		CarName:        car.Name,
+		RentalDays:     days,
+		EstimatedTotal: pageData.EstimatedTotal,
+		SubmittedAt:    time.Now().UTC(),
+	}
+	if err := saveRentalRequest(ordersFilePath, request); err != nil {
+		log.Printf("Failed to store rental request: %v", err)
+		renderServerError(w)
 		return
 	}
 

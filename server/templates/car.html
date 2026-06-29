@@ -40,7 +40,7 @@
                 </form>
             </div> 
             <div>
-                <button type="submit" form="rentalSelection" formaction="/models/{{.Car.ID}}/request" class="btn-luxury" id="modalSubmitButton">REQUEST</button>
+                <a href="/models/{{.Car.ID}}/request?days={{.Days}}" class="btn-luxury request-action" id="modalSubmitButton">REQUEST</a>
             </div>
         </div>
     </div>

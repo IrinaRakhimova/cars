@@ -1,5 +1,7 @@
 package main
 
+import "time"
+
 type Model struct {
 	ID             int            `json:"id"`
 	Name           string         `json:"name"`
@@ -47,6 +49,7 @@ type RentalPeriod struct {
 type carPageData struct {
 	Car Model
 	Manufacturer Manufacturer
+	Days           int
 	RentalPeriods  []RentalPeriod
 	EstimatedTotal string
 }
@@ -60,4 +63,14 @@ type rentalRequestPageData struct {
 	CustomerPhone  string
 	Error          string
 	Submitted      bool
+}
+
+type rentalRequest struct {
+	CustomerName   string    `json:"customerName"`
+	CustomerPhone  string    `json:"customerPhone"`
+	CarID          int       `json:"carId"`
+	CarName        string    `json:"carName"`
+	RentalDays     int       `json:"rentalDays"`
+	EstimatedTotal string    `json:"estimatedTotal"`
+	SubmittedAt    time.Time `json:"submittedAt"`
 }
