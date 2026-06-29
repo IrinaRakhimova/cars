@@ -13,8 +13,28 @@
             background-color: var(--bg-pure-white);
             color: var(--text-dark);
             margin: 0;
-            padding-bottom: 120px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             overflow-x: hidden;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .footer {
+            background-color: var(--showroom-dark);
+            color: #aaaaaa;
+            text-align: center;
+            border-top: 1px solid rgba(197, 160, 89, 0.35);
+            padding: 1.5rem 2rem;
+        }
+
+        .footer p {
+            margin: 0;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
         }
 
         header {
@@ -63,6 +83,7 @@
 
         .nav-tab-item {
             color: #aaaaaa;
+            text-decoration: none;
             text-transform: uppercase;
             font-size: 0.75rem;
             letter-spacing: 1.5px;

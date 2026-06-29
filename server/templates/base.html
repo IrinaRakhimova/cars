@@ -16,9 +16,8 @@
         
         <p>Premium Fleet Concierge</p>
         <div class="nav-tabs-wrapper">
-            <span class="nav-tab-item active-tab" id="tabHome" onclick="showView('home')">Showroom</span>
-            <span class="nav-tab-item" id="tabFleet" onclick="showView('fleet')">Our Fleet</span>
-            <span class="nav-tab-item" id="tabTrack" onclick="showView('track')">Track Order</span>
+            <a href="/" class="nav-tab-item" id="tabHome">Showroom</a>
+            <a href="/models" class="nav-tab-item" id="tabFleet">Our Fleet</a>
         </div>
     </header>
 
@@ -29,6 +28,19 @@
     <footer class="footer">
         <p>&copy; 2026 Hakamada & Nicacio Car Rentals. All rights reserved.</p>
     </footer>
+
+    <script>
+        const currentPath = window.location.pathname;
+        const activeTab = currentPath === "/"
+            ? document.getElementById("tabHome")
+            : currentPath.startsWith("/models")
+                ? document.getElementById("tabFleet")
+                : null;
+
+        if (activeTab) {
+            activeTab.classList.add("active-tab");
+        }
+    </script>
 </body>
 </html>
 {{end}}
