@@ -33,6 +33,13 @@ func (c *CarCache) Get() []Model {
 	return c.Models
 }
 
+func (c *CarCache) GetManufacturer(id int) (Manufacturer, bool) {
+    c.mu.RLock()
+    defer c.mu.RUnlock()
+    man, found := c.Manufacturers[id]
+    return man, found
+}
+
 func (c *CarCache) Update(freshModels []Model, freshManus []Manufacturer, freshCats []Category) {
 	c.mu.Lock()
 	defer c.mu.Unlock()

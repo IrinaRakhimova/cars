@@ -80,7 +80,14 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	manData, err := findManufacturerByID(carData.ManufacturerId)
+	if err != nil {
+		log.Println("Warning: Manufacturer not found:", err)
+	}
+
 	pageData := buildCarPageData(carData, r.URL.Query().Get("days"))
+	pageData.Manufacturer = manData
+
 	renderTemplates(w, "car.html", http.StatusOK, pageData)
 }
 
@@ -155,6 +162,26 @@ func findCarByID(carID int) (Model, error) {
 	}
 
 	return car, nil
+}
+
+func findManufacturerByID(manID int) (Manufacturer, error) {
+    if man, found := globalCache.GetManufacturer(manID); found {
+        return man, nil
+    }
+
+    log.Printf("Manufacturer ID %d not found in cache. Falling back to API...", manID)
+    manus, err := fetchManufacturers()
+    if err != nil {
+        return Manufacturer{}, err
+    }
+
+    for _, m := range manus {
+        if m.ID == manID {
+            return m, nil
+        }
+    }
+
+    return Manufacturer{}, fmt.Errorf("manufacturer ID %d not found", manID)
 }
 
 func buildRentalRequestPageData(car Model, days int) rentalRequestPageData {

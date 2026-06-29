@@ -1,21 +1,31 @@
 {{define "main"}}
 <div class="modal-overlay car-detail-layout">
     <div class="modal-image-panel" id="modalImagePanel">
-        <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
+        <img src="http://localhost:3000/api/images/{{.Car.Image}}" alt="{{.Car.Name}}">
     </div>   
     <div class="modal-content-panel">
         <a href="/models" class="close-modal-btn" aria-label="Close car details">&times;</a>                 
         <div class="panel-view-state active-slice" id="sliceSpecsView">
             <div>
                 <p style="color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; margin: 0 0 0.5rem 0; font-size: 0.85rem; font-weight: 600;">Hakamada & Nicacio Fleet Selection</p>
-                <h3 id="modalUnitTitle" style="margin-top: 0; font-size: 2.2rem; font-weight: 700; color: var(--showroom-dark);">{{.Name}}</h3>
+                <h3 id="modalUnitTitle" style="margin-top: 0; font-size: 2.2rem; font-weight: 700; color: var(--showroom-dark);">{{.Car.Name}}</h3>
+                
+                <h4>Specification</h4>
                 <ul id="modalSpecsBody" style="margin-top: 1.5rem;">
-                    <li><strong>Engine:</strong> {{.Specifications.Engine}}</li>
-                    <li><strong>Horsepower:</strong> {{.Specifications.Horsepower}} HP</li>
-                    <li><strong>Transmission:</strong> {{.Specifications.Transmission}}</li>
-                    <li><strong>Drivetrain:</strong> {{.Specifications.Drivetrain}}</li>
+                    <li><strong>Engine:</strong> {{.Car.Specifications.Engine}}</li>
+                    <li><strong>Horsepower:</strong> {{.Car.Specifications.Horsepower}} HP</li>
+                    <li><strong>Transmission:</strong> {{.Car.Specifications.Transmission}}</li>
+                    <li><strong>Drivetrain:</strong> {{.Car.Specifications.Drivetrain}}</li>
                 </ul>
-                <form id="rentalSelection" class="calculator-zone" action="/models/{{.ID}}" method="GET">
+                
+                <h4>Manufacturer</h4>
+                <ul id="modalSpecsBody" style="margin-top: 1.5rem;">
+                    <li><strong>Manufacturer's name:</strong> {{.Manufacturer.Name}}</li>
+                    <li><strong>Country:</strong> {{.Manufacturer.Country}}</li>
+                    <li><strong>Founding year:</strong> {{.Manufacturer.FoundingYear}}</li>
+                </ul>
+
+                <form id="rentalSelection" class="calculator-zone" action="/models/{{.Car.ID}}" method="GET">
                     <label for="rentalDaysSelect">Select Rental Period</label>
                     <select id="rentalDaysSelect" name="days" onchange="this.form.requestSubmit()">
                         {{range .RentalPeriods}}
@@ -30,7 +40,7 @@
                 </form>
             </div> 
             <div>
-                <button type="submit" form="rentalSelection" formaction="/models/{{.ID}}/request" class="btn-luxury" id="modalSubmitButton">REQUEST</button>
+                <button type="submit" form="rentalSelection" formaction="/models/{{.Car.ID}}/request" class="btn-luxury" id="modalSubmitButton">REQUEST</button>
             </div>
         </div>
     </div>

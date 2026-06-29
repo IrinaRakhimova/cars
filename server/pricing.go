@@ -28,7 +28,7 @@ func buildCarPageData(car Model, requestedDays string) carPageData {
 	}
 
 	return carPageData{
-		Model:          car,
+		Car:          car,
 		RentalPeriods:  periods,
 		EstimatedTotal: rentalEstimate(car, days),
 	}

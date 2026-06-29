@@ -45,7 +45,8 @@ type RentalPeriod struct {
 }
 
 type carPageData struct {
-	Model
+	Car Model
+	Manufacturer Manufacturer
 	RentalPeriods  []RentalPeriod
 	EstimatedTotal string
 }
