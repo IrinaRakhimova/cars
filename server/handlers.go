@@ -22,7 +22,7 @@ func homePageHandler(w http.ResponseWriter, r *http.Request) {
 	recommendations, hasVisitHistory := recommendCars(
 		globalCache.Get(),
 		visitedCarIDs(r),
-		4,
+		3,
 	)
 	pageData := homePageData{
 		Recommendations: recommendations,
@@ -200,23 +200,23 @@ func findCarByID(carID int) (Model, error) {
 }
 
 func findManufacturerByID(manID int) (Manufacturer, error) {
-    if man, found := globalCache.GetManufacturer(manID); found {
-        return man, nil
-    }
+	if man, found := globalCache.GetManufacturer(manID); found {
+		return man, nil
+	}
 
-    log.Printf("Manufacturer ID %d not found in cache. Falling back to API...", manID)
-    manus, err := fetchManufacturers()
-    if err != nil {
-        return Manufacturer{}, err
-    }
+	log.Printf("Manufacturer ID %d not found in cache. Falling back to API...", manID)
+	manus, err := fetchManufacturers()
+	if err != nil {
+		return Manufacturer{}, err
+	}
 
-    for _, m := range manus {
-        if m.ID == manID {
-            return m, nil
-        }
-    }
+	for _, m := range manus {
+		if m.ID == manID {
+			return m, nil
+		}
+	}
 
-    return Manufacturer{}, fmt.Errorf("manufacturer ID %d not found", manID)
+	return Manufacturer{}, fmt.Errorf("manufacturer ID %d not found", manID)
 }
 
 func buildRentalRequestPageData(car Model, days int) rentalRequestPageData {

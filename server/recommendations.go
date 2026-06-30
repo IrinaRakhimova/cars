@@ -111,13 +111,6 @@ func recommendCars(models []Model, visitedIDs []int, limit int) ([]Model, bool) 
 		scored = append(scored, scoredModel{model: candidate, score: score})
 	}
 
-	// If every car has been visited, allow the most recent cars back into the list.
-	if len(scored) == 0 {
-		for _, model := range models {
-			scored = append(scored, scoredModel{model: model})
-		}
-	}
-
 	sort.SliceStable(scored, func(i, j int) bool {
 		if scored[i].score != scored[j].score {
 			return scored[i].score > scored[j].score
@@ -128,12 +121,23 @@ func recommendCars(models []Model, visitedIDs []int, limit int) ([]Model, bool) 
 		return scored[i].model.ID < scored[j].model.ID
 	})
 
-	if limit > len(scored) {
-		limit = len(scored)
+	if limit > len(models) {
+		limit = len(models)
 	}
-	recommendations := make([]Model, limit)
-	for index := 0; index < limit; index++ {
-		recommendations[index] = scored[index].model
+
+	recommendations := make([]Model, 0, limit)
+	for _, candidate := range scored {
+		if len(recommendations) == limit {
+			break
+		}
+		recommendations = append(recommendations, candidate.model)
+	}
+
+	for _, viewed := range visitedModels {
+		if len(recommendations) == limit {
+			break
+		}
+		recommendations = append(recommendations, viewed)
 	}
 
 	return recommendations, len(visitedModels) > 0
