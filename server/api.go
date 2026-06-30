@@ -8,10 +8,28 @@ import (
 	"time"
 )
 
-func fetchModels() ([]Model, error) {
-	resp, err := http.Get(api + "/models")
+var apiHTTPClient = &http.Client{
+	Timeout: 5 * time.Second,
+}
+
+func getAPI(path string) (*http.Response, error) {
+	resp, err := apiHTTPClient.Get(api + path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to call API: %w", err)
+		return nil, fmt.Errorf("request API %s: %w", path, err)
+	}
+
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		resp.Body.Close()
+		return nil, fmt.Errorf("request API %s: unexpected status %s", path, resp.Status)
+	}
+
+	return resp, nil
+}
+
+func fetchModels() ([]Model, error) {
+	resp, err := getAPI("/models")
+	if err != nil {
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -26,9 +44,9 @@ func fetchModels() ([]Model, error) {
 }
 
 func fetchManufacturers() ([]Manufacturer, error) {
-	resp, err := http.Get(api + "/manufacturers")
+	resp, err := getAPI("/manufacturers")
 	if err != nil {
-		return nil, fmt.Errorf("failed to call API: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -43,9 +61,9 @@ func fetchManufacturers() ([]Manufacturer, error) {
 }
 
 func fetchCategories() ([]Category, error) {
-	resp, err := http.Get(api + "/categories")
+	resp, err := getAPI("/categories")
 	if err != nil {
-		return nil, fmt.Errorf("failed to call API: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -61,9 +79,9 @@ func fetchCategories() ([]Category, error) {
 
 func fetchCarById(id string) (Model, error) {
 	var car Model
-	resp, err := http.Get(api + "/models/" + id)
+	resp, err := getAPI("/models/" + id)
 	if err != nil {
-		return car, fmt.Errorf("failed to call API: %w", err)
+		return car, err
 	}
 
 	defer resp.Body.Close()
