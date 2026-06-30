@@ -1,0 +1,147 @@
+# Hakamada & Nicacio Car Rental Viewer
+
+A server-rendered car-rental showroom built with Go, HTML templates, CSS, and a small Node.js/Express data API. Visitors can browse and filter the fleet, receive recommendations based on recently viewed cars, compare vehicles, calculate rental prices, and submit a rental request.
+
+## Quick start for reviewers
+
+### Requirements
+
+- Go 1.25 or newer
+- Node.js and npm
+- Two terminal windows
+
+The API must run on port `3000` and the Go application runs on port `8080`.
+
+### 1. Start the data API
+
+From the repository root:
+
+```bash
+cd api
+make build
+make run
+```
+
+Confirm it is available at [http://localhost:3000/api](http://localhost:3000/api).
+
+`make build` installs the Node.js dependencies, and `make run` starts the Express API.
+
+### 2. Start the web application
+
+In a second terminal, from the repository root:
+
+```bash
+cd server
+go run .
+```
+
+Open [http://localhost:8080](http://localhost:8080).
+
+> Run each service from its own directory. Both applications use relative paths for templates, assets, images, and persisted requests.
+
+## Features to review
+
+### Fleet browsing
+
+- Server-rendered model cards
+- Name search
+- Engine and model-year filters
+- Responsive card layout
+- Detailed model, manufacturer, and specification view
+
+### Personalized recommendations
+
+- Recently viewed car IDs are stored in the `visited_car_ids` HTTP-only cookie.
+- Up to ten recent, unique visits are retained, newest first.
+- Unvisited cars are ranked by category and manufacturer similarity.
+- Recently viewed cars backfill the list when fewer than three unvisited cars remain.
+- The showroom returns three recommendations whenever the fleet contains at least three cars.
+
+To review recommendations from a clean state, delete the `visited_car_ids` cookie or use a private browser window.
+
+### Car comparison
+
+- A maximum of three cars can be compared.
+- Comparison IDs are stored in the `compare_car_ids` HTTP-only cookie.
+- Add/remove controls update the UI and navigation counter.
+- The comparison page supports empty, populated, and limit-reached states.
+- The specification table is horizontally scrollable on narrow screens.
+
+To reset comparison state, remove all cars through the UI or delete the `compare_car_ids` cookie.
+
+### Rental requests
+
+- Supported rental periods: 1, 3, 7, 14, and 30 days
+- Category-based daily pricing with a default fallback rate
+- Server-side name and phone validation
+- Successful requests are persisted to `server/orders.json`
+- Writes use a temporary file followed by an atomic rename
+
+`server/orders.json` is local runtime data and is excluded from Git. Delete it before reviewing submissions from a clean state.
+
+### Error states
+
+- Custom 404 page for unmatched routes
+- Custom 500 page for application failures
+- Responsive, scrollable detail and request panels
+
+## Architecture
+
+```text
+Browser
+  |
+  | HTTP :8080
+  v
+Go web application (server/)
+  |-- handlers and validation
+  |-- HTML templates
+  |-- shared CSS/assets
+  |-- in-memory fleet cache (5-minute TTL)
+  |-- cookie-based visit and comparison state
+  |-- local rental request persistence
+  |
+  | HTTP :3000/api
+  v
+Express data API (api/)
+  |-- data.json
+  `-- vehicle images
+```
+
+The Go application fetches models, manufacturers, and categories concurrently when warming its cache. Fleet data is cached for five minutes. Browser-facing pages remain server-rendered; JavaScript is used only for small progressive enhancements such as the comparison counter and add-to-compare action.
+
+## Important routes
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/` | Showroom and recommendations |
+| GET | `/models` | Searchable and filterable fleet |
+| GET | `/models/{id}` | Car details and rental estimate |
+| GET | `/models/{id}/request` | Rental request form |
+| POST | `/models/{id}/request` | Validate and save a request |
+| GET | `/compare` | Side-by-side comparison |
+| GET | `/compare/count` | Current comparison count as JSON |
+| POST | `/compare/{id}` | Add a car to comparison |
+| POST | `/compare/{id}/remove` | Remove a car from comparison |
+
+The Express API exposes models, manufacturers, categories, and images below `/api` on port `3000`.
+
+## Project structure
+
+```text
+.
+|-- api/
+|   |-- data.json              # Fleet source data
+|   |-- img/                   # Vehicle images
+|   `-- main.js                # Express API
+|-- server/
+|   |-- assets/                # Shared CSS and branding assets
+|   |-- templates/             # Go HTML templates
+|   |-- cache.go               # Thread-safe fleet cache
+|   |-- compare.go             # Cookie-based comparison logic
+|   |-- handlers.go            # Page and form handlers
+|   |-- pricing.go             # Rental periods and estimates
+|   |-- recommendations.go     # Visit history and ranking
+|   |-- orders.go              # Request persistence
+|   `-- main.go                # Routes and server startup
+`-- README.md
+```
