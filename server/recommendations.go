@@ -8,11 +8,6 @@ import (
 	"time"
 )
 
-const (
-	maxVisitedCars      = 10
-	recommendationCount = 4
-)
-
 func visitedCarIDs(r *http.Request) []int {
 	cookie, err := r.Cookie("visited_car_ids")
 	if err != nil {
@@ -23,7 +18,7 @@ func visitedCarIDs(r *http.Request) []int {
 }
 
 func parseVisitedCarIDs(value string) []int {
-	return parseCarIDList(value, maxVisitedCars)
+	return parseCarIDList(value, 10)
 }
 
 func parseCarIDList(value string, maximum int) []int {
@@ -54,7 +49,7 @@ func rememberVisitedCar(w http.ResponseWriter, r *http.Request, carID int) {
 		if visitedID != carID {
 			ids = append(ids, visitedID)
 		}
-		if len(ids) == maxVisitedCars {
+		if len(ids) == 10 {
 			break
 		}
 	}
@@ -95,11 +90,6 @@ func recommendCars(models []Model, visitedIDs []int, limit int) ([]Model, bool) 
 		}
 		visited[id] = true
 		visitedModels = append(visitedModels, model)
-	}
-
-	type scoredModel struct {
-		model Model
-		score int
 	}
 
 	scored := make([]scoredModel, 0, len(models))

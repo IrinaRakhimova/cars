@@ -31,6 +31,7 @@
     </footer>
 
     <script>
+        //NavBar tabs switch
         const currentPath = window.location.pathname;
         const activeTab = currentPath === "/"
             ? document.getElementById("tabHome")
@@ -44,15 +45,29 @@
             activeTab.classList.add("active-tab");
         }
 
+
+        // Fetches the current number of items already in the comparison list and updates a counter on the webpage
         fetch("/compare/count", { headers: { "Accept": "application/json" } })
+            /*
+            Checks if the server responded successfully
+            - If yes, it converts the raw response into a usable JavaScript object (response.json()).
+            - If no, it rejects the promise and skips straight to the .catch() block.
+            */
             .then(response => response.ok ? response.json() : Promise.reject())
+            // Takes the parsed JSON data, finds an HTML element with the ID compareCount, 
+            // updates its text to the new count.
             .then(data => {
                 document.getElementById("compareCount").textContent = data.count;
             })
+            // If the network request fails, it fails silently without throwing errors in the browser console.
             .catch(() => {});
 
+        // This section looks for all "Add to Compare" forms on the page and overrides their default behavior 
+        // so the page doesn't blink or reload when you click the button.
         document.querySelectorAll(".compare-add-form").forEach(form => {
             form.addEventListener("submit", async event => {
+                // preventDefault() stops the browser from doing its default behavior, 
+                // which would be reloading the whole page to submit the form
                 event.preventDefault();
 
                 const button = form.querySelector("button[type='submit']");
@@ -79,6 +94,7 @@
                     document.getElementById("compareCount").textContent = data.count;
                 } catch (error) {
                     button.disabled = false;
+                    // This forces the browser to submit the form with a full page reload
                     form.submit();
                 }
             });

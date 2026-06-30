@@ -22,7 +22,7 @@ func homePageHandler(w http.ResponseWriter, r *http.Request) {
 	recommendations, hasVisitHistory := recommendCars(
 		globalCache.Get(),
 		visitedCarIDs(r),
-		recommendationCount,
+		4,
 	)
 	pageData := homePageData{
 		Recommendations: recommendations,

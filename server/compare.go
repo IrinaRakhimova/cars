@@ -11,12 +11,11 @@ import (
 )
 
 const (
-	compareCookieName = "compare_car_ids"
-	maxComparedCars   = 3
+	maxComparedCars = 3
 )
 
 func comparedCarIDs(r *http.Request) []int {
-	cookie, err := r.Cookie(compareCookieName)
+	cookie, err := r.Cookie("compare_car_ids")
 	if err != nil {
 		return nil
 	}
@@ -38,7 +37,7 @@ func setComparedCarIDs(w http.ResponseWriter, ids []int) {
 	}
 
 	cookie := &http.Cookie{
-		Name:     compareCookieName,
+		Name:     "compare_car_ids",
 		Value:    strings.Join(parts, "-"),
 		Path:     "/",
 		Expires:  time.Now().Add(90 * 24 * time.Hour),

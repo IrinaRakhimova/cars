@@ -88,3 +88,8 @@ type rentalRequest struct {
 	EstimatedTotal string    `json:"estimatedTotal"`
 	SubmittedAt    time.Time `json:"submittedAt"`
 }
+
+type scoredModel struct {
+		model Model
+		score int
+	}
