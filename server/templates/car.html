@@ -7,11 +7,11 @@
         <a href="/models" class="close-modal-btn" aria-label="Close car details">&times;</a>                 
         <div class="panel-view-state active-slice" id="sliceSpecsView">
             <div>
-                <p style="color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; margin: 0 0 0.5rem 0; font-size: 0.85rem; font-weight: 600;">Hakamada & Nicacio Fleet Selection</p>
-                <h3 id="modalUnitTitle" style="margin-top: 0; font-size: 2.2rem; font-weight: 700; color: var(--showroom-dark);">{{.Car.Name}}</h3>
+                <p class="car-detail-eyebrow">Hakamada & Nicacio Fleet Selection</p>
+                <h3 id="modalUnitTitle" class="car-detail-title">{{.Car.Name}}</h3>
                 
                 <h4>Specification</h4>
-                <ul id="modalSpecsBody" style="margin-top: 1.5rem;">
+                <ul class="modal-specs-list">
                     <li><strong>Engine:</strong> {{.Car.Specifications.Engine}}</li>
                     <li><strong>Horsepower:</strong> {{.Car.Specifications.Horsepower}} HP</li>
                     <li><strong>Transmission:</strong> {{.Car.Specifications.Transmission}}</li>
@@ -19,7 +19,7 @@
                 </ul>
                 
                 <h4>Manufacturer</h4>
-                <ul id="modalSpecsBody" style="margin-top: 1.5rem;">
+                <ul class="modal-specs-list">
                     <li><strong>Manufacturer's name:</strong> {{.Manufacturer.Name}}</li>
                     <li><strong>Country:</strong> {{.Manufacturer.Country}}</li>
                     <li><strong>Founding year:</strong> {{.Manufacturer.FoundingYear}}</li>
@@ -33,8 +33,8 @@
                         {{end}}
                     </select>
                     <div class="price-summary-row" id="priceDisplayRow">
-                        <span style="color: #666;">Estimated Total:</span>
-                        <span id="estimatedTotalAmount" style="font-size: 1.4rem; font-weight: 700; color: var(--showroom-dark);">{{.EstimatedTotal}}</span>
+                        <span class="estimated-total-label">Estimated Total:</span>
+                        <span id="estimatedTotalAmount" class="estimated-total-amount">{{.EstimatedTotal}}</span>
                     </div>
                     <noscript><button type="submit">Calculate</button></noscript>
                 </form>

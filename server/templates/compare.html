@@ -3,9 +3,9 @@
     <div class="compare-heading">
         <div>
             <p class="request-eyebrow">Side-by-side review</p>
-            <h1>Compare Cars</h1>
+            <h1>Find your perfect drive</h1>
         </div>
-        <p>Select up to {{.MaximumCars}} cars from the fleet.</p>
+        <p class="compare-heading-note"><strong>{{len .Cars}} of {{.MaximumCars}}</strong> comparison slots filled</p>
     </div>
 
     {{if .LimitReached}}
@@ -13,19 +13,22 @@
     {{end}}
 
     {{if .Cars}}
-        <div class="compare-table-wrapper">
+        <div class="compare-table-wrapper" tabindex="0" aria-label="Car comparison table">
             <table class="compare-table">
                 <thead>
                     <tr>
-                        <th scope="col">Feature</th>
+                        <th scope="col"><span class="compare-feature-label">Feature</span></th>
                         {{range .Cars}}
                             <th scope="col">
                                 <a href="/models/{{.ID}}" class="compare-car-heading">
                                     <img src="http://localhost:3000/api/images/{{.Image}}" alt="{{.Name}}">
-                                    <span>{{.Name}}</span>
+                                    <span class="compare-car-year">{{.Year}} model</span>
+                                    <span class="compare-car-name">{{.Name}}</span>
                                 </a>
                                 <form action="/compare/{{.ID}}/remove" method="POST">
-                                    <button type="submit" class="compare-remove-button">Remove</button>
+                                    <button type="submit" class="compare-remove-button" aria-label="Remove {{.Name}} from comparison">
+                                        <span aria-hidden="true">&times;</span> Remove
+                                    </button>
                                 </form>
                             </th>
                         {{end}}
@@ -40,11 +43,16 @@
                 </tbody>
             </table>
         </div>
-        <a href="/models" class="compare-fleet-link">Add another car</a>
+        <div class="compare-actions">
+            <a href="/models" class="compare-fleet-link"><span aria-hidden="true">+</span> Add another car</a>
+        </div>
     {{else}}
         <div class="compare-empty-state">
+            <div class="compare-empty-icon" aria-hidden="true">
+                <span></span><span></span>
+            </div>
             <h2>Your comparison is empty</h2>
-            <p>Add cars from the fleet to compare their specifications here.</p>
+            <p>Pick up to {{.MaximumCars}} cars from the fleet and see their key specifications side by side.</p>
             <a href="/models" class="btn-explore-fleet">Explore the fleet</a>
         </div>
     {{end}}

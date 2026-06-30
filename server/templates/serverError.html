@@ -1,4 +1,14 @@
 {{define "main"}}
-    <h1>500 - Internal Server Error</h1>
-    <p>Oops! Sorry, something went wrong on our end. Please try again later.</p>
+<section class="error-page">
+    <div class="error-card">
+        <div class="error-code">500</div>
+        <p class="request-eyebrow">Engine trouble</p>
+        <h1>We’ve hit an unexpected stop.</h1>
+        <p class="error-description">Something went wrong on our side. Please try again, or head back to the showroom.</p>
+        <div class="error-actions">
+            <a href="" class="error-primary-action">Try again</a>
+            <a href="/" class="error-secondary-action">Return home</a>
+        </div>
+    </div>
+</section>
 {{end}}

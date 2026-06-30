@@ -1,4 +1,14 @@
 {{define "main"}}
-    <h1>404</h1>
-    <p>Page Not Found</p>
+<section class="error-page">
+    <div class="error-card">
+        <div class="error-code">404</div>
+        <p class="request-eyebrow">Wrong turn</p>
+        <h1>This road leads nowhere.</h1>
+        <p class="error-description">The page you’re looking for may have moved, or the address might be incorrect.</p>
+        <div class="error-actions">
+            <a href="/models" class="error-primary-action">Browse the fleet</a>
+            <a href="/" class="error-secondary-action">Return home</a>
+        </div>
+    </div>
+</section>
 {{end}}
