@@ -99,6 +99,15 @@
                 }
             });
         });
+
+        // Re-enable buttons if the user comes back via the back button
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) {
+                document.querySelectorAll(".compare-add-form button[type='submit']").forEach(button => {
+                    button.disabled = false;
+                });
+            }
+        });
     </script>
 </body>
 </html>
