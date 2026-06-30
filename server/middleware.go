@@ -12,7 +12,7 @@ func Recovery(next http.Handler) http.Handler {
 		defer func() {
 			if err := recover(); err != nil {
 				log.Printf("PANIC RECOVERED: %v\n%s", err, debug.Stack())
-				
+
 				if clientWantsJSON(r) {
 					jsonBody, _ := json.Marshal(map[string]string{
 						"error": "There was an internal server error",
@@ -29,7 +29,7 @@ func Recovery(next http.Handler) http.Handler {
 				}
 			}
 		}()
-		
+
 		next.ServeHTTP(w, r)
 	})
 }

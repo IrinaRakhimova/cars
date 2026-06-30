@@ -60,8 +60,8 @@ type RentalPeriod struct {
 }
 
 type carPageData struct {
-	Car Model
-	Manufacturer Manufacturer
+	Car            Model
+	Manufacturer   Manufacturer
 	IsCompared     bool
 	Days           int
 	RentalPeriods  []RentalPeriod
@@ -90,6 +90,6 @@ type rentalRequest struct {
 }
 
 type scoredModel struct {
-		model Model
-		score int
-	}
+	model Model
+	score int
+}

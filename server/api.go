@@ -83,19 +83,18 @@ func fetchAllAndWarmUpCache() error {
 
 	type modelsRes struct {
 		data []Model
-		err error
+		err  error
 	}
 
 	type manusRes struct {
 		data []Manufacturer
-		err error
+		err  error
 	}
 
 	type catsRes struct {
 		data []Category
-		err error
+		err  error
 	}
-	
 
 	modelsChan := make(chan modelsRes, 1)
 	manusChan := make(chan manusRes, 1)
@@ -138,7 +137,7 @@ func fetchAllAndWarmUpCache() error {
 		globalCache.Manufacturers[m.ID] = m
 	}
 
-	for _, c := range cRes.data{
+	for _, c := range cRes.data {
 		globalCache.Categories[c.ID] = c
 	}
 
