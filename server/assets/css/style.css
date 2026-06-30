@@ -439,6 +439,17 @@ h2.section-title {
   transform: none;
   opacity: 0.8;
 }
+.compare-button-remove {
+  border-color: #e7a8b6;
+  background: #fff6f7;
+  color: #9f1239;
+}
+.compare-button-remove:hover {
+  border-color: #9f1239;
+  background: #9f1239;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(159, 18, 57, 0.2);
+}
 .compare-button-large {
   padding: 1rem;
 }

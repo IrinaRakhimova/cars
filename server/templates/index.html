@@ -40,13 +40,15 @@
                                     </div>
                                 </div>
                             </a>
-                            <form action="/compare/{{.ID}}" method="POST" class="compare-card-action compare-add-form">
-                                {{if index $comparedCars .ID}}
-                                    <button type="button" class="compare-button compare-button-added" disabled>Added to compare</button>
-                                {{else}}
+                            {{if index $comparedCars .ID}}
+                                <form action="/compare/{{.ID}}/remove" method="POST" class="compare-card-action">
+                                    <button type="submit" class="compare-button compare-button-remove">Remove from compare</button>
+                                </form>
+                            {{else}}
+                                <form action="/compare/{{.ID}}" method="POST" class="compare-card-action compare-add-form">
                                     <button type="submit" class="compare-button">Add to compare</button>
-                                {{end}}
-                            </form>
+                                </form>
+                            {{end}}
                         </article>
                     {{else}}
                         <p class="no-assets">Recommendations will appear when the fleet is available.</p>

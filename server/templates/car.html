@@ -40,13 +40,15 @@
                 </form>
             </div> 
             <div class="detail-actions">
-                <form action="/compare/{{.Car.ID}}" method="POST" class="compare-add-form">
-                    {{if .IsCompared}}
-                        <button type="button" class="compare-button compare-button-large compare-button-added" disabled>Added to compare</button>
-                    {{else}}
+                {{if .IsCompared}}
+                    <form action="/compare/{{.Car.ID}}/remove" method="POST">
+                        <button type="submit" class="compare-button compare-button-large compare-button-remove">Remove from compare</button>
+                    </form>
+                {{else}}
+                    <form action="/compare/{{.Car.ID}}" method="POST" class="compare-add-form">
                         <button type="submit" class="compare-button compare-button-large">Add to compare</button>
-                    {{end}}
-                </form>
+                    </form>
+                {{end}}
                 <a href="/models/{{.Car.ID}}/request?days={{.Days}}" class="btn-luxury request-action" id="modalSubmitButton">REQUEST</a>
             </div>
         </div>

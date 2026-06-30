@@ -88,9 +88,19 @@
                     }
 
                     const data = await response.json();
-                    button.type = "button";
-                    button.textContent = "Added to compare";
-                    button.classList.add("compare-button-added");
+                    const removeForm = form.cloneNode(true);
+                    removeForm.classList.remove("compare-add-form");
+                    removeForm.action = `${form.action}/remove`;
+
+                    const removeButton = removeForm.querySelector("button");
+                    removeButton.type = "submit";
+                    removeButton.disabled = false;
+                    removeButton.textContent = "Remove from compare";
+                    removeButton.classList.remove("compare-button-added");
+                    removeButton.classList.add("compare-button-remove");
+
+                    // Replacing the form also removes this add-only submit listener.
+                    form.replaceWith(removeForm);
                     document.getElementById("compareCount").textContent = data.count;
                 } catch (error) {
                     button.disabled = false;

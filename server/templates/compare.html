@@ -43,12 +43,14 @@
                 </tbody>
             </table>
         </div>
-        <div class="compare-actions">
-            <a href="/models" class="compare-fleet-link"><span aria-hidden="true">+</span> Add another car</a>
-        </div>
+        {{if not .LimitReached}}
+            <div class="compare-actions">
+                <a href="/models" class="compare-fleet-link"><span>+</span> Add another car</a>
+            </div>
+        {{end}}
     {{else}}
         <div class="compare-empty-state">
-            <div class="compare-empty-icon" aria-hidden="true">
+            <div class="compare-empty-icon">
                 <span></span><span></span>
             </div>
             <h2>Your comparison is empty</h2>

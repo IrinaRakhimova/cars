@@ -140,7 +140,7 @@ func removeFromCompareHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	setComparedCarIDs(w, removeComparedCar(comparedCarIDs(r), carID))
-	http.Redirect(w, r, "/compare", http.StatusSeeOther)
+	http.Redirect(w, r, safeReturnURL(r, "/compare"), http.StatusSeeOther)
 }
 
 func compareCountHandler(w http.ResponseWriter, r *http.Request) {
