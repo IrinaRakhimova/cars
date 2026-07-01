@@ -728,6 +728,56 @@ h2.section-title {
 }
 
 /* Shared status pages */
+.error-viewport-404 {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  box-sizing: border-box;
+}
+.error-title-404 {
+  margin: 0;
+  background: linear-gradient(135deg, #111111 0%, var(--accent-gold) 100%);
+  color: var(--showroom-dark);
+  font-size: 7rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2px;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.error-subtitle-404 {
+  margin: 1rem 0 1.5rem;
+  color: var(--accent-gold);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.error-message-404 {
+  max-width: 480px;
+  margin: 0 0 2.5rem;
+  color: #666666;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.error-actions-404 {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+.error-return-button-404 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  padding: 1rem 2.5rem;
+  text-decoration: none;
+}
 .error-page {
   min-height: min(680px, calc(100vh - 190px));
   display: grid;

@@ -1,14 +1,12 @@
 {{define "main"}}
-<section class="error-page">
-    <div class="error-card">
-        <div class="error-code">404</div>
-        <p class="request-eyebrow">Wrong turn</p>
-        <h1>This road leads nowhere.</h1>
-        <p class="error-description">The page you’re looking for may have moved, or the address might be incorrect.</p>
-        <div class="error-actions">
-            <a href="/models" class="error-primary-action">Browse the fleet</a>
-            <a href="/" class="error-secondary-action">Return home</a>
-        </div>
+<div class="error-viewport-404">
+    <h1 class="error-title-404">404</h1>
+    <h2 class="error-subtitle-404">Asset Not Located</h2>
+    <p class="error-message-404">
+        The concierge ledger profile or specification sequence you requested does not exist or has been temporarily repositioned within our secure records vault.
+    </p>
+    <div class="error-actions-404">
+        <a href="/" class="btn-luxury error-return-button-404">Return to Showroom</a>
     </div>
-</section>
+</div>
 {{end}}
