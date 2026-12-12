@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"log"
@@ -267,6 +268,16 @@ func renderPage(w http.ResponseWriter, r *http.Request, page string, status int,
 		Count int
 		Data  any
 	}{page, len(comparedCarIDs(r)), data}
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Add("Vary", "Accept")
+	if clientWantsJSON(r) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		if err := json.NewEncoder(w).Encode(payload); err != nil {
+			log.Println("Encoding page:", err)
+		}
+		return
+	}
 	var buf bytes.Buffer
 	if err := shell.Execute(&buf, payload); err != nil {
 		log.Println("Rendering page:", err)
@@ -274,7 +285,6 @@ func renderPage(w http.ResponseWriter, r *http.Request, page string, status int,
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
 	buf.WriteTo(w)
 }

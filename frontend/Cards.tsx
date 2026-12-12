@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type FormEvent } from "react";
+import { Navigation } from "./navigation";
 import type { Car } from "./types";
 
 export const ComparisonCount = createContext<(count: number) => void>(() => {});
@@ -14,6 +15,7 @@ export function CompareButton({
 }) {
   const [added, setAdded] = useState(selected);
   const [pending, setPending] = useState(false);
+  const navigate = useContext(Navigation);
   const updateCount = useContext(ComparisonCount);
   async function toggle(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,7 +27,7 @@ export function CompareButton({
         headers: { Accept: "application/json" },
       });
       if (response.status === 409) {
-        window.location.assign("/compare?limit=1");
+        navigate("/compare?limit=1");
         return;
       }
       if (!response.ok) throw new Error();

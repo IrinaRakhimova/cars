@@ -111,7 +111,7 @@ Express data API (api/)
   `-- vehicle images
 ```
 
-The Go application fetches models, manufacturers, and categories concurrently when warming its cache. Fleet data is cached for five minutes. Go handles navigation and form submissions. React renders each page from the data supplied by Go and updates the comparison buttons and counter using fetch. Vite builds the frontend into `server/assets/dist/`.
+The Go application fetches models, manufacturers, and categories concurrently when warming its cache. Fleet data is cached for five minutes. Direct visits return HTML with initial page data. React handles internal links, form submissions, and browser history without reloading the document. The same Go routes return page data for requests with `Accept: application/json`. Vite builds the frontend into `server/assets/dist/`.
 
 ## Important routes
 

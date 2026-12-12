@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { Navigation, useNavigation } from "./navigation";
 import { Home } from "./Home";
 import { Fleet } from "./Fleet";
 import { Details } from "./Details";
@@ -28,12 +28,13 @@ function Content(page: Page) {
       return <Failure />;
   }
 }
-function App(page: Page) {
-  const [count, setCount] = useState(page.Count);
+function App(initial: Page) {
+  const { page, navigate, setCount, pending, revision } =
+    useNavigation(initial);
   const links = [
     ["/", "Showroom"],
     ["/models", "Our Fleet"],
-    ["/compare", "Compare (" + count + ")"],
+    ["/compare", "Compare (" + page.Count + ")"],
   ];
   return (
     <>
@@ -63,10 +64,12 @@ function App(page: Page) {
           })}
         </nav>
       </header>
-      <main className="main-content">
-        <ComparisonCount.Provider value={setCount}>
-          <Content {...page} />
-        </ComparisonCount.Provider>
+      <main className="main-content" aria-busy={pending}>
+        <Navigation.Provider value={navigate}>
+          <ComparisonCount.Provider value={setCount}>
+            <Content key={revision} {...page} />
+          </ComparisonCount.Provider>
+        </Navigation.Provider>
       </main>
       <footer className="footer">
         <p>© 2026 Hakamada & Nicacio Car Rentals. All rights reserved.</p>
