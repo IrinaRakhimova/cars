@@ -93,7 +93,7 @@ export function Cards({
       >
         <div className="image-viewport">
           <img
-            src={"http://localhost:3000/api/images/" + image}
+            src={"/api/images/" + image}
             alt={name}
             className={recommended ? undefined : "car-image"}
           />

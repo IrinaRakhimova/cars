@@ -1,16 +1,27 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 )
 
-const port = ":8080"
-const api = "http://localhost:3000/api"
+var api = "http://localhost:3000/api"
 
 func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	if endpoint := os.Getenv("API_URL"); endpoint != "" {
+		api = endpoint
+	}
+	if dir := os.Getenv("RAILWAY_VOLUME_MOUNT_PATH"); dir != "" {
+		ordersFilePath = filepath.Join(dir, "orders.json")
+	}
 	mux := http.NewServeMux()
+	mux.Handle("GET /api/images/", http.StripPrefix("/api/images/", http.FileServer(http.Dir("../api/img"))))
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
 	mux.HandleFunc("GET /{$}", homePageHandler)
 	mux.HandleFunc("GET /models", carModelsPageHandler)
@@ -26,8 +37,8 @@ func main() {
 		renderNotFound(w, r)
 	})
 
-	fmt.Println("Server is running at http://localhost" + port)
-	err := http.ListenAndServe(port, Recovery(mux))
+	log.Printf("Listening on port %s", port)
+	err := http.ListenAndServe(":"+port, Recovery(mux))
 
 	if err != nil {
 		log.Fatal(err)

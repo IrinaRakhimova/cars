@@ -1,0 +1,5 @@
+.git
+**/node_modules
+**/.env*
+server/assets/dist
+server/orders.json

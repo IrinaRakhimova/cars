@@ -44,7 +44,7 @@ export function Compare(data: CompareData) {
                         className="compare-car-heading"
                       >
                         <img
-                          src={`http://localhost:3000/api/images/${car.image}`}
+                          src={`/api/images/${car.image}`}
                           alt={car.name}
                         />
                         <span className="compare-car-year">

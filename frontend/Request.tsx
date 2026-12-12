@@ -4,7 +4,7 @@ export function Request(data: RequestData) {
     <div className="modal-overlay car-detail-layout">
       <div className="modal-image-panel">
         <img
-          src={`http://localhost:3000/api/images/${data.Car.image}`}
+          src={`/api/images/${data.Car.image}`}
           alt={data.Car.name}
         />
       </div>
