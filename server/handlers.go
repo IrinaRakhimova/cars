@@ -29,14 +29,14 @@ func homePageHandler(w http.ResponseWriter, r *http.Request) {
 		HasVisitHistory: hasVisitHistory,
 		ComparedCars:    comparedCarSet(r),
 	}
-	renderTemplates(w, "index.html", http.StatusOK, pageData)
+	renderPage(w, r, "home", http.StatusOK, pageData)
 }
 
 func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 	if globalCache.IsStale() {
 		if err := fetchAllAndWarmUpCache(); err != nil {
 			log.Println("Cache warming failed:", err)
-			renderServerError(w)
+			renderServerError(w, r)
 			return
 		}
 	}
@@ -80,7 +80,7 @@ func carModelsPageHandler(w http.ResponseWriter, r *http.Request) {
 		EngineFilter:  engine,
 	}
 
-	renderTemplates(w, "carModels.html", http.StatusOK, carModelsPageData)
+	renderPage(w, r, "fleet", http.StatusOK, carModelsPageData)
 }
 
 func carPageHandler(w http.ResponseWriter, r *http.Request) {
@@ -108,7 +108,7 @@ func carPageHandler(w http.ResponseWriter, r *http.Request) {
 	pageData.IsCompared = comparedCarSet(r)[carData.ID]
 
 	rememberVisitedCar(w, r, carData.ID)
-	renderTemplates(w, "car.html", http.StatusOK, pageData)
+	renderPage(w, r, "details", http.StatusOK, pageData)
 }
 
 func rentalRequestPageHandler(w http.ResponseWriter, r *http.Request) {
@@ -119,7 +119,7 @@ func rentalRequestPageHandler(w http.ResponseWriter, r *http.Request) {
 
 	days := validRentalDays(r.URL.Query().Get("days"))
 	pageData := buildRentalRequestPageData(car, days)
-	renderTemplates(w, "request.html", http.StatusOK, pageData)
+	renderPage(w, r, "request", http.StatusOK, pageData)
 }
 
 func rentalRequestSubmitHandler(w http.ResponseWriter, r *http.Request) {
@@ -140,7 +140,7 @@ func rentalRequestSubmitHandler(w http.ResponseWriter, r *http.Request) {
 
 	pageData.Error = validateRentalRequest(pageData.CustomerName, pageData.CustomerPhone)
 	if pageData.Error != "" {
-		renderTemplates(w, "request.html", http.StatusUnprocessableEntity, pageData)
+		renderPage(w, r, "request", http.StatusUnprocessableEntity, pageData)
 		return
 	}
 
@@ -155,12 +155,12 @@ func rentalRequestSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := saveRentalRequest(ordersFilePath, request); err != nil {
 		log.Printf("Failed to store rental request: %v", err)
-		renderServerError(w)
+		renderServerError(w, r)
 		return
 	}
 
 	pageData.Submitted = true
-	renderTemplates(w, "request.html", http.StatusOK, pageData)
+	renderPage(w, r, "request", http.StatusOK, pageData)
 }
 
 func requestCar(w http.ResponseWriter, r *http.Request) (Model, bool) {
@@ -259,70 +259,30 @@ func validateRentalRequest(name, phone string) string {
 	return ""
 }
 
-var templates = map[string]*template.Template{
-	"carModels.html": template.Must(template.ParseFiles(
-		"templates/base.html",
-		"templates/carModels.html",
-	)),
-	"car.html": template.Must(template.ParseFiles(
-		"templates/base.html",
-		"templates/car.html",
-	)),
-	"request.html": template.Must(template.ParseFiles(
-		"templates/base.html",
-		"templates/request.html",
-	)),
-	"index.html": template.Must(template.ParseFiles(
-		"templates/base.html",
-		"templates/index.html",
-	)),
-	"compare.html": template.Must(template.ParseFiles(
-		"templates/base.html",
-		"templates/compare.html",
-	)),
-	"serverError.html": template.Must(template.ParseFiles(
-		"templates/base.html",
-		"templates/serverError.html",
-	)),
-	"notFound.html": template.Must(template.ParseFiles(
-		"templates/base.html",
-		"templates/notFound.html",
-	)),
-}
+var shell = template.Must(template.ParseFiles("templates/base.html"))
 
-func renderTemplates(w http.ResponseWriter, page string, statusCode int, data any) {
-	tmpl, ok := templates[page]
-	if !ok {
-		log.Printf("Template error: '%s' not found in templates map", page)
-		renderServerError(w)
-		return
-	}
-
+func renderPage(w http.ResponseWriter, r *http.Request, page string, status int, data any) {
+	payload := struct {
+		Page  string
+		Count int
+		Data  any
+	}{page, len(comparedCarIDs(r)), data}
 	var buf bytes.Buffer
-
-	err := tmpl.ExecuteTemplate(&buf, "base", data)
-
-	if err != nil {
-		log.Println("TEMPLATE RENDERING ERROR:", err)
-
-		//Infinite Loop Safety Check
-		if page == "serverError.html" {
-			http.Error(w, "Internal Server Error (Critical Layout Error)", http.StatusInternalServerError)
-			return
-		}
-
-		renderServerError(w)
+	if err := shell.Execute(&buf, payload); err != nil {
+		log.Println("Rendering page:", err)
+		http.Error(w, "Internal Server Error", 500)
 		return
 	}
-
-	w.WriteHeader(statusCode)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
 	buf.WriteTo(w)
 }
 
-func renderServerError(w http.ResponseWriter) {
-	renderTemplates(w, "serverError.html", http.StatusInternalServerError, nil)
+func renderServerError(w http.ResponseWriter, r *http.Request) {
+	renderPage(w, r, "error", http.StatusInternalServerError, nil)
 }
 
-func renderNotFound(w http.ResponseWriter) {
-	renderTemplates(w, "notFound.html", http.StatusNotFound, nil)
+func renderNotFound(w http.ResponseWriter, r *http.Request) {
+	renderPage(w, r, "missing", http.StatusNotFound, nil)
 }

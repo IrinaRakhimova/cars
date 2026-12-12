@@ -1,1 +1,4 @@
 server/orders.json
+
+/node_modules/
+/server/assets/dist/

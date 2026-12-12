@@ -101,7 +101,7 @@ func comparePageHandler(w http.ResponseWriter, r *http.Request) {
 		MaximumCars:  maxComparedCars,
 		LimitReached: r.URL.Query().Get("limit") == "1",
 	}
-	renderTemplates(w, "compare.html", http.StatusOK, pageData)
+	renderPage(w, r, "compare", http.StatusOK, pageData)
 }
 
 func addToCompareHandler(w http.ResponseWriter, r *http.Request) {
@@ -139,7 +139,12 @@ func removeFromCompareHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	setComparedCarIDs(w, removeComparedCar(comparedCarIDs(r), carID))
+	ids := removeComparedCar(comparedCarIDs(r), carID)
+	setComparedCarIDs(w, ids)
+	if clientWantsJSON(r) {
+		writeCompareJSON(w, http.StatusOK, len(ids), "")
+		return
+	}
 	http.Redirect(w, r, safeReturnURL(r, "/compare"), http.StatusSeeOther)
 }
 

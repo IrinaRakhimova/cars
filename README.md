@@ -1,13 +1,13 @@
 # Hakamada & Nicacio Car Rental Viewer
 
-A server-rendered car-rental showroom built with Go, HTML templates, CSS, and a small Node.js/Express data API. Visitors can browse and filter the fleet, receive recommendations based on recently viewed cars, compare vehicles, calculate rental prices, and submit a rental request.
+A car-rental showroom with a React and TypeScript frontend, a Go web server, and an Express data API. Visitors can browse and filter the fleet, receive recommendations based on recently viewed cars, compare vehicles, calculate rental prices, and submit a rental request.
 
 ## Quick start for reviewers
 
 ### Requirements
 
 - Go 1.25 or newer
-- Node.js and npm
+- Node.js 20.19+ or 22.12+ and npm
 - Two terminal windows
 
 The API must run on port `3000` and the Go application runs on port `8080`.
@@ -31,11 +31,15 @@ Confirm it is available at [http://localhost:3000/api](http://localhost:3000/api
 In a second terminal, from the repository root:
 
 ```bash
+npm ci
+npm run build
 cd server
 go run .
 ```
 
-Open [http://localhost:8080](http://localhost:8080).
+Open [http://localhost:8080](http://localhost:8080) with JavaScript enabled.
+
+For frontend development, run `npm run watch` from the repository root in another terminal. Refresh the browser after each rebuild. Run `npm run build` to type-check and create the production bundle.
 
 > Run each service from its own directory. Both applications use relative paths for templates, assets, images, and persisted requests.
 
@@ -43,7 +47,7 @@ Open [http://localhost:8080](http://localhost:8080).
 
 ### Fleet browsing
 
-- Server-rendered model cards
+- React model cards
 - Name search
 - Engine and model-year filters
 - Responsive card layout
@@ -88,13 +92,13 @@ To reset comparison state, remove all cars through the UI or delete the `compare
 ## Architecture
 
 ```text
-Browser
+Browser (React + TypeScript)
   |
   | HTTP :8080
   v
 Go web application (server/)
   |-- handlers and validation
-  |-- HTML templates
+  |-- HTML shell with embedded JSON page data
   |-- shared CSS/assets
   |-- in-memory fleet cache (5-minute TTL)
   |-- cookie-based visit and comparison state
@@ -107,7 +111,7 @@ Express data API (api/)
   `-- vehicle images
 ```
 
-The Go application fetches models, manufacturers, and categories concurrently when warming its cache. Fleet data is cached for five minutes. Browser-facing pages remain server-rendered; JavaScript is used only for small progressive enhancements such as the comparison counter and add-to-compare action.
+The Go application fetches models, manufacturers, and categories concurrently when warming its cache. Fleet data is cached for five minutes. Go handles navigation and form submissions. React renders each page from the data supplied by Go and updates the comparison buttons and counter using fetch. Vite builds the frontend into `server/assets/dist/`.
 
 ## Important routes
 
@@ -133,9 +137,10 @@ The Express API exposes models, manufacturers, categories, and images below `/ap
 |   |-- data.json              # Fleet source data
 |   |-- img/                   # Vehicle images
 |   `-- main.js                # Express API
+|-- frontend/                 # React pages, components and TypeScript types
 |-- server/
 |   |-- assets/                # Shared CSS and branding assets
-|   |-- templates/             # Go HTML templates
+|   |-- templates/             # Go HTML shell
 |   |-- cache.go               # Thread-safe fleet cache
 |   |-- compare.go             # Cookie-based comparison logic
 |   |-- handlers.go            # Page and form handlers

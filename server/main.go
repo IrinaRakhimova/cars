@@ -23,7 +23,7 @@ func main() {
 	mux.HandleFunc("POST /compare/{id}/remove", removeFromCompareHandler)
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		renderNotFound(w)
+		renderNotFound(w, r)
 	})
 
 	fmt.Println("Server is running at http://localhost" + port)

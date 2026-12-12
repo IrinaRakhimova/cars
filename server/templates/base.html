@@ -1,124 +1,15 @@
-{{define "base"}}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/assets/css/style.css">
-    <link rel="icon" type="image/x-icon" href="/assets/favicon.png">
-    <title>Cars</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="icon" href="/assets/favicon.png">
+  <title>Cars</title>
+  <script type="module" src="/assets/dist/app.js"></script>
 </head>
 <body>
-    <header>
-        <a href="/">
-            <img src="/assets/logo.png" alt="Hakamada & Nicacio Logo" class="brand-logo" onclick="showView('home')">
-        </a>
-        
-        <p>Premium Fleet Concierge</p>
-        <div class="nav-tabs-wrapper">
-            <a href="/" class="nav-tab-item" id="tabHome">Showroom</a>
-            <a href="/models" class="nav-tab-item" id="tabFleet">Our Fleet</a>
-            <a href="/compare" class="nav-tab-item" id="tabCompare">Compare (<span id="compareCount">0</span>)</a>
-        </div>
-    </header>
-
-    <main class="main-content">
-        {{template "main" .}}
-    </main>
-
-    <footer class="footer">
-        <p>&copy; 2026 Hakamada & Nicacio Car Rentals. All rights reserved.</p>
-    </footer>
-
-    <script>
-        //NavBar tabs switch
-        const currentPath = window.location.pathname;
-        const activeTab = currentPath === "/"
-            ? document.getElementById("tabHome")
-            : currentPath.startsWith("/models")
-                ? document.getElementById("tabFleet")
-                : currentPath.startsWith("/compare")
-                    ? document.getElementById("tabCompare")
-                    : null;
-
-        if (activeTab) {
-            activeTab.classList.add("active-tab");
-        }
-
-
-        // Fetches the current number of items already in the comparison list and updates a counter on the webpage
-        fetch("/compare/count", { headers: { "Accept": "application/json" } })
-            /*
-            Checks if the server responded successfully
-            - If yes, it converts the raw response into a usable JavaScript object (response.json()).
-            - If no, it rejects the promise and skips straight to the .catch() block.
-            */
-            .then(response => response.ok ? response.json() : Promise.reject())
-            // Takes the parsed JSON data, finds an HTML element with the ID compareCount, 
-            // updates its text to the new count.
-            .then(data => {
-                document.getElementById("compareCount").textContent = data.count;
-            })
-            // If the network request fails, it fails silently without throwing errors in the browser console.
-            .catch(() => {});
-
-        // This section looks for all "Add to Compare" forms on the page and overrides their default behavior 
-        // so the page doesn't blink or reload when you click the button.
-        document.querySelectorAll(".compare-add-form").forEach(form => {
-            form.addEventListener("submit", async event => {
-                // preventDefault() stops the browser from doing its default behavior, 
-                // which would be reloading the whole page to submit the form
-                event.preventDefault();
-
-                const button = form.querySelector("button[type='submit']");
-                button.disabled = true;
-
-                try {
-                    const response = await fetch(form.action, {
-                        method: "POST",
-                        headers: { "Accept": "application/json" }
-                    });
-
-                    if (response.status === 409) {
-                        window.location.href = "/compare?limit=1";
-                        return;
-                    }
-                    if (!response.ok) {
-                        throw new Error("Could not add car to comparison");
-                    }
-
-                    const data = await response.json();
-                    const removeForm = form.cloneNode(true);
-                    removeForm.classList.remove("compare-add-form");
-                    removeForm.action = `${form.action}/remove`;
-
-                    const removeButton = removeForm.querySelector("button");
-                    removeButton.type = "submit";
-                    removeButton.disabled = false;
-                    removeButton.textContent = "Remove from compare";
-                    removeButton.classList.remove("compare-button-added");
-                    removeButton.classList.add("compare-button-remove");
-
-                    // Replacing the form also removes this add-only submit listener.
-                    form.replaceWith(removeForm);
-                    document.getElementById("compareCount").textContent = data.count;
-                } catch (error) {
-                    button.disabled = false;
-                    // This forces the browser to submit the form with a full page reload
-                    form.submit();
-                }
-            });
-        });
-
-        // Re-enable buttons if the user comes back via the back button
-        window.addEventListener("pageshow", (event) => {
-            if (event.persisted) {
-                document.querySelectorAll(".compare-add-form button[type='submit']").forEach(button => {
-                    button.disabled = false;
-                });
-            }
-        });
-    </script>
+  <div id="root"></div>
+  <script type="application/json" id="page-data">{{.}}</script>
 </body>
 </html>
-{{end}}
