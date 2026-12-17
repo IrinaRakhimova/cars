@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM golang:1.25-alpine AS backend
 WORKDIR /build
-COPY server/go.mod server/*.go ./
+COPY server/go.mod server/go.sum server/*.go ./
 RUN CGO_ENABLED=0 go build -o /viewer .
 
 FROM alpine:3.23

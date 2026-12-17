@@ -260,7 +260,7 @@ func validateRentalRequest(name, phone string) string {
 	return ""
 }
 
-var shell = template.Must(template.ParseFiles("templates/base.html"))
+var shell *template.Template
 
 func renderPage(w http.ResponseWriter, r *http.Request, page string, status int, data any) {
 	payload := struct {

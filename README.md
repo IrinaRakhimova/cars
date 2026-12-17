@@ -150,3 +150,51 @@ The Express API exposes models, manufacturers, categories, and images below `/ap
 |   `-- main.go                # Routes and server startup
 `-- README.md
 ```
+
+## Local MCP server
+
+Start the Express API as described in Quick start and leave it running.
+From the repository root, build the Go executable in a second terminal.
+
+```bash
+cd server
+go build -o "$HOME/car-rental-mcp" .
+```
+
+Configure a local stdio MCP client to launch the executable with `--mcp`.
+For clients using this JSON format, replace the example path with the absolute
+path to your binary.
+
+```json
+{
+  "mcpServers": {
+    "car-rental": {
+      "command": "/home/yourname/car-rental-mcp",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+To explore the tools without an AI client, run
+`npx @modelcontextprotocol/inspector "$HOME/car-rental-mcp" --mcp`.
+The client starts the process. MCP mode uses stdin and stdout, requires no
+frontend build or web server, and opens no listening port. Set `API_URL`
+in the process environment to override `http://localhost:3000/api`.
+Running the server without `--mcp` still starts the website.
+
+| Read-only tool | Example arguments |
+| --- | --- |
+| `list_cars`, `list_categories`, `list_manufacturers` | `{}` |
+| `get_car` | `{"id":1}` |
+| `search_cars` | `{"name":"Corolla","engine":"Inline","year":2023,"minHorsepower":130,"categoryId":2,"manufacturerId":1}` |
+| `compare_cars` | `{"ids":[1,2]}` |
+| `recommend_cars` | `{"visitedCarIds":[2,1]}` |
+| `calculate_rental_price` | `{"carId":1,"days":7}` |
+
+All search filters are optional and combined. Compare two or three distinct
+models. Recommendations use up to ten distinct IDs, newest first, independently
+of browser cookies. Estimates use the website's EUR rates for 1, 3, 7, 14 or
+30 days. Tools cannot check availability, read customer orders or submit requests.
+
+Run `go test ./...` from `server/` to test with a temporary API fixture.

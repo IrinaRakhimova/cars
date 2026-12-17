@@ -1,10 +1,15 @@
 package main
 
 import (
+	"context"
+	"flag"
+	"html/template"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 var api = "http://localhost:3000/api"
@@ -17,9 +22,18 @@ func main() {
 	if endpoint := os.Getenv("API_URL"); endpoint != "" {
 		api = endpoint
 	}
+	useMCP := flag.Bool("mcp", false, "serve MCP over stdin and stdout")
+	flag.Parse()
+	if *useMCP {
+		if err := newMCPServer().Run(context.Background(), &mcp.StdioTransport{}); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if dir := os.Getenv("RAILWAY_VOLUME_MOUNT_PATH"); dir != "" {
 		ordersFilePath = filepath.Join(dir, "orders.json")
 	}
+	shell = template.Must(template.ParseFiles("templates/base.html"))
 	mux := http.NewServeMux()
 	mux.Handle("GET /api/images/", http.StripPrefix("/api/images/", http.FileServer(http.Dir("../api/img"))))
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
