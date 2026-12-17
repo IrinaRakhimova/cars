@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -24,6 +25,16 @@ func main() {
 	}
 	useMCP := flag.Bool("mcp", false, "serve MCP over stdin and stdout")
 	flag.Parse()
+	if url := os.Getenv("REDIS_URL"); url != "" {
+		client, err := openRedis(url)
+		if err != nil {
+			log.Fatal("Invalid REDIS_URL configuration")
+		}
+		catalogueRedis = client
+		defer client.Close()
+		// Keep the website's in-process snapshot short when sharing Redis.
+		globalCache.CacheTTL = 15 * time.Second
+	}
 	if *useMCP {
 		if err := newMCPServer().Run(context.Background(), &mcp.StdioTransport{}); err != nil {
 			log.Fatal(err)

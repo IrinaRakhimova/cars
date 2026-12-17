@@ -198,3 +198,46 @@ of browser cookies. Estimates use the website's EUR rates for 1, 3, 7, 14 or
 30 days. Tools cannot check availability, read customer orders or submit requests.
 
 Run `go test ./...` from `server/` to test with a temporary API fixture.
+
+## Optional shared Redis cache
+
+The website and local MCP server can share cached public catalogue responses.
+Leave `REDIS_URL` unset to run without Redis. To enable it locally, start the
+Express API as in Quick start and run these commands from the repository root
+after building the frontend.
+
+```bash
+docker compose up -d --wait redis
+docker compose exec redis redis-cli ping
+cd server
+REDIS_URL=redis://127.0.0.1:6379 go run .
+```
+
+Expect `PONG`. Open http://localhost:8080/models to populate the cache.
+In another terminal, from the repository root, inspect the keys and start
+the MCP Inspector with a freshly built executable.
+
+```bash
+docker compose exec redis redis-cli --scan --pattern 'cars:v1:*'
+cd server
+go build -o "$HOME/car-rental-mcp" .
+REDIS_URL=redis://127.0.0.1:6379 npx @modelcontextprotocol/inspector "$HOME/car-rental-mcp" --mcp
+```
+
+For a configured MCP client, add `"env": {"REDIS_URL": "redis://127.0.0.1:6379"}`
+alongside `command` and `args`. Use the same API_URL and REDIS_URL in both
+processes. Call `list_cars` within five minutes of loading the page. A cold
+website logs `Redis miss /models` and the MCP server logs `Redis hit /models`
+on stderr. Clients may capture stderr. To check Redis counters directly, run
+`docker compose exec redis redis-cli info stats` and look for `keyspace_hits`.
+
+Redis keys include a hash of the API URL and the endpoint path. Lists and
+individual model details expire independently after five minutes. The website
+also keeps a local snapshot for 15 seconds with Redis enabled, or five minutes
+without it. Unreachable Redis falls back to Express. A malformed REDIS_URL
+stops startup. Customer data, cookies and orders stay out of Redis.
+
+The Compose service binds to localhost, caps Redis data memory at 64 MB and
+disables persistence. Stop it with `docker compose stop redis`. The cache
+repopulates on demand after restart. Run `go test ./...` in server/ to exercise
+cache sharing, expiry and fallback without Docker.

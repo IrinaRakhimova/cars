@@ -182,13 +182,14 @@ func requestCar(w http.ResponseWriter, r *http.Request) (Model, bool) {
 }
 
 func findCarByID(carID int) (Model, error) {
-	for _, car := range globalCache.Get() {
-		if car.ID == carID {
-			return car, nil
+	if !globalCache.IsStale() {
+		for _, car := range globalCache.Get() {
+			if car.ID == carID {
+				return car, nil
+			}
 		}
-	}
 
-	log.Printf("Car ID %d not found in cache. Falling back to API...", carID)
+	}
 	car, err := fetchCarById(strconv.Itoa(carID))
 	if err != nil {
 		return Model{}, err
@@ -201,11 +202,10 @@ func findCarByID(carID int) (Model, error) {
 }
 
 func findManufacturerByID(manID int) (Manufacturer, error) {
-	if man, found := globalCache.GetManufacturer(manID); found {
+	if man, found := globalCache.GetManufacturer(manID); found && !globalCache.IsStale() {
 		return man, nil
 	}
 
-	log.Printf("Manufacturer ID %d not found in cache. Falling back to API...", manID)
 	manus, err := fetchManufacturers()
 	if err != nil {
 		return Manufacturer{}, err
