@@ -2,21 +2,48 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// Keep SDK-specific handler signatures separate from catalogue operations.
-func addReadTool[I, O any](s *mcp.Server, name, description string, run func(I) (O, error)) {
-	mcp.AddTool(s, &mcp.Tool{Name: name, Description: description, Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
-		func(_ context.Context, _ *mcp.CallToolRequest, in I) (*mcp.CallToolResult, O, error) {
-			out, err := run(in)
-			return nil, out, err
-		})
+// catalogueTool is one read-only catalogue operation. The MCP server and the
+// website's chat assistant are both built from the same list, so the two
+// always expose identical names, descriptions and input schemas.
+type catalogueTool struct {
+	name, description string
+	addTo             func(*mcp.Server)
+	schema            func() (*jsonschema.Schema, error)
+	call              func(json.RawMessage) (any, error)
+}
+
+func readTool[I, O any](name, description string, run func(I) (O, error)) catalogueTool {
+	return catalogueTool{
+		name:        name,
+		description: description,
+		addTo: func(s *mcp.Server) {
+			mcp.AddTool(s, &mcp.Tool{Name: name, Description: description, Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+				func(_ context.Context, _ *mcp.CallToolRequest, in I) (*mcp.CallToolResult, O, error) {
+					out, err := run(in)
+					return nil, out, err
+				})
+		},
+		schema: func() (*jsonschema.Schema, error) { return jsonschema.For[I](nil) },
+		call: func(raw json.RawMessage) (any, error) {
+			var in I
+			if len(raw) > 0 {
+				if err := json.Unmarshal(raw, &in); err != nil {
+					return nil, fmt.Errorf("invalid input: %w", err)
+				}
+			}
+			return run(in)
+		},
+	}
 }
 
 type carList struct {
@@ -39,51 +66,66 @@ type estimate struct {
 	Days           int    `json:"days"`
 	EstimatedTotal string `json:"estimatedTotal"`
 }
+type idInput struct {
+	ID int `json:"id"`
+}
+type idsInput struct {
+	IDs []int `json:"ids"`
+}
+type visitedInput struct {
+	IDs []int `json:"visitedCarIds"`
+}
+
+func catalogueTools() []catalogueTool {
+	return []catalogueTool{
+		readTool("list_cars", "List the fleet with specifications. Catalogue entries do not imply availability.", func(struct{}) (carList, error) {
+			cars, err := fetchModels()
+			return carList{cars}, err
+		}),
+		readTool("list_categories", "List category names and IDs.", func(struct{}) (map[string][]Category, error) {
+			items, err := fetchCategories()
+			return map[string][]Category{"categories": items}, err
+		}),
+		readTool("list_manufacturers", "List manufacturers and their IDs.", func(struct{}) (map[string][]Manufacturer, error) {
+			items, err := fetchManufacturers()
+			return map[string][]Manufacturer{"manufacturers": items}, err
+		}),
+		readTool("get_car", "Look up one model by ID.", func(in idInput) (Model, error) {
+			return lookupModel(in.ID)
+		}),
+		readTool("search_cars", "Match all supplied filters. Name and engine use case-insensitive substring matching.", searchFleet),
+		readTool("calculate_rental_price", fmt.Sprintf("Estimate a rental in EUR for one of these day counts %v. Creates no booking.", allowedRentalDays), quoteRental),
+		readTool("compare_cars", "Return specifications for two or three distinct model IDs in input order.", compareModels),
+		readTool("recommend_cars", "Recommend up to three models using up to ten distinct visited IDs, newest first. Use [] for no history.", recommendModels),
+	}
+}
 
 func newMCPServer() *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "car-rental", Version: "1.0.0"}, nil)
-	addReadTool(s, "list_cars", "List the fleet with specifications. Catalogue entries do not imply availability.", func(struct{}) (carList, error) {
-		cars, err := fetchModels()
-		return carList{cars}, err
-	})
-	addReadTool(s, "list_categories", "List category names and IDs.", func(struct{}) (map[string][]Category, error) {
-		items, err := fetchCategories()
-		return map[string][]Category{"categories": items}, err
-	})
-	addReadTool(s, "list_manufacturers", "List manufacturers and their IDs.", func(struct{}) (map[string][]Manufacturer, error) {
-		items, err := fetchManufacturers()
-		return map[string][]Manufacturer{"manufacturers": items}, err
-	})
-	addReadTool(s, "get_car", "Look up one model by ID.", func(in struct {
-		ID int `json:"id"`
-	}) (Model, error) {
-		return lookupModel(in.ID)
-	})
-	addReadTool(s, "search_cars", "Match all supplied filters. Name and engine use case-insensitive substring matching.", searchFleet)
-	addReadTool(s, "calculate_rental_price", fmt.Sprintf("Estimate a rental in EUR for one of these day counts %v. Creates no booking.", allowedRentalDays), quoteRental)
-	addReadTool(s, "compare_cars", "Return specifications for two or three distinct model IDs in input order.", func(in struct {
-		IDs []int `json:"ids"`
-	}) (carList, error) {
-		if len(in.IDs) < 2 || len(in.IDs) > maxComparedCars {
-			return carList{}, fmt.Errorf("provide 2 to %d model IDs", maxComparedCars)
-		}
-		_, selected, err := selectModels(in.IDs)
-		return carList{selected}, err
-	})
-	addReadTool(s, "recommend_cars", "Recommend up to three models using up to ten distinct visited IDs, newest first. Use [] for no history.", func(in struct {
-		IDs []int `json:"visitedCarIds"`
-	}) (carList, error) {
-		if len(in.IDs) > 10 {
-			return carList{}, fmt.Errorf("provide at most ten IDs")
-		}
-		cars, _, err := selectModels(in.IDs)
-		if err != nil {
-			return carList{}, err
-		}
-		recommended, _ := recommendCars(cars, in.IDs, 3)
-		return carList{recommended}, nil
-	})
+	for _, tool := range catalogueTools() {
+		tool.addTo(s)
+	}
 	return s
+}
+
+func compareModels(in idsInput) (carList, error) {
+	if len(in.IDs) < 2 || len(in.IDs) > maxComparedCars {
+		return carList{}, fmt.Errorf("provide 2 to %d model IDs", maxComparedCars)
+	}
+	_, selected, err := selectModels(in.IDs)
+	return carList{selected}, err
+}
+
+func recommendModels(in visitedInput) (carList, error) {
+	if len(in.IDs) > 10 {
+		return carList{}, fmt.Errorf("provide at most ten IDs")
+	}
+	cars, _, err := selectModels(in.IDs)
+	if err != nil {
+		return carList{}, err
+	}
+	recommended, _ := recommendCars(cars, in.IDs, 3)
+	return carList{recommended}, nil
 }
 
 func lookupModel(id int) (Model, error) {

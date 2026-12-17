@@ -8,6 +8,7 @@ import { Request } from "./Request";
 import { Failure } from "./Failure";
 import { Missing } from "./Missing";
 import { ComparisonCount } from "./Cards";
+import { Chat } from "./Chat";
 import type { Page } from "./types";
 
 function Content(page: Page) {
@@ -74,6 +75,7 @@ function App(initial: Page) {
       <footer className="footer">
         <p>© 2026 Hakamada & Nicacio Car Rentals. All rights reserved.</p>
       </footer>
+      <Chat />
     </>
   );
 }

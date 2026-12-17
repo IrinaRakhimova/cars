@@ -126,6 +126,7 @@ The Go application fetches models, manufacturers, and categories concurrently wh
 | GET | `/compare/count` | Current comparison count as JSON |
 | POST | `/compare/{id}` | Add a car to comparison |
 | POST | `/compare/{id}/remove` | Remove a car from comparison |
+| POST | `/api/chat` | Ask the fleet concierge a question |
 
 The Express API exposes models, manufacturers, categories, and images below `/api` on port `3000`.
 
@@ -150,6 +151,33 @@ The Express API exposes models, manufacturers, categories, and images below `/ap
 |   `-- main.go                # Routes and server startup
 `-- README.md
 ```
+
+## Fleet concierge chat (AI assistant)
+
+Every page has an **Ask our concierge** button. It opens a chat that answers
+questions about the fleet using Claude through the Anthropic Go SDK. The Go
+server (`server/chat.go`) runs the tool-use loop with the same read-only
+catalogue tools as the MCP server, so answers come from the Express API data,
+not from the model's general knowledge. It cannot check availability or submit
+rental requests; it links to car pages (`/models/{id}`) instead.
+
+Set credentials in the server's environment before starting it:
+
+```bash
+cd server
+ANTHROPIC_API_KEY=sk-ant-... go run .
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | none | Required for the chat; other pages work without it |
+| `CHAT_MODEL` | `claude-opus-5-5` | Override the model, e.g. `claude-haiku-5-5` for lower cost |
+
+`POST /api/chat` takes `{"messages":[{"role":"user","text":"..."}]}`, with
+alternating user and assistant turns, and returns `{"reply":"..."}`. The
+browser keeps the conversation; the server stores nothing. Requests are
+limited to 20 turns of 2,000 characters, at most 4 chats run at once, and each
+answer makes at most 8 model calls.
 
 ## Local MCP server
 

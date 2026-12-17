@@ -48,6 +48,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("GET /api/images/", http.StripPrefix("/api/images/", http.FileServer(http.Dir("../api/img"))))
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
+	mux.HandleFunc("POST /api/chat", chatHandler)
 	mux.HandleFunc("GET /{$}", homePageHandler)
 	mux.HandleFunc("GET /models", carModelsPageHandler)
 	mux.HandleFunc("GET /models/{id}", carPageHandler)
